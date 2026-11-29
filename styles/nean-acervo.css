@@ -160,3 +160,9 @@
 .nean-acervo-icone i { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 5px; }
 .nean-acervo-icone input:checked + i { border-color: var(--color-warm-2, #ff6400); color: var(--color-warm-2, #ff6400); background: rgba(255, 100, 0, 0.12); }
 .nean-acervo-semcor { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; white-space: nowrap; }
+
+/* v0.2.1 */
+.nean-acervo-clicavel { cursor: zoom-in; }
+.nean-acervo .na-modo-drive .na-dica { padding: 6px 8px; border-left: 3px solid var(--na-destaque); background: var(--na-fundo); border-radius: 4px; opacity: 1; }
+.nean-acervo .na-piscar { animation: na-piscar 0.9s ease-out; }
+@keyframes na-piscar { 0% { background: var(--na-destaque); color: #fff; } 100% { background: var(--na-fundo-forte); } }

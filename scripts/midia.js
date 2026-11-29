@@ -40,7 +40,7 @@ export function dimensoesReduzidas(w, h, qualidade) {
 /** Reduz uma imagem para WebP. Devolve o próprio arquivo se não der para reduzir ou se não compensar. */
 export async function reduzirImagem(file, qualidade) {
   const q = QUALIDADES[qualidade];
-  if (!q || !REDUZIVEIS.includes(extDe(file.name))) return file;
+  if (!q || !(REDUZIVEIS.includes(extDe(file.name)) || /^image\/(png|jpe?g|webp|bmp|avif)$/.test(file.type))) return file;
   const original = await decodificar(file);
   const { w, h } = dimensoesReduzidas(original.width, original.height, qualidade);
   const encolhe = w < original.width;
@@ -156,7 +156,7 @@ export const arrasto = { atual: null };
  */
 const prontos = new Map();
 export async function prepararMidia(fonte, e, qualidade, opcoes = {}) {
-  const reduzImg = e.tipo === "imagem" && qualidade !== "original" && REDUZIVEIS.includes(e.ext);
+  const reduzImg = e.tipo === "imagem" && qualidade !== "original" && (REDUZIVEIS.includes(e.ext) || (!!e.drive && !e.ext));
   const convAudio = e.tipo === "audio" && vaiConverter(e.ext, qualidade, e.tamanho ?? 0);
   const reduz = reduzImg || convAudio;
   const direta = fonte.urlDireta(e);

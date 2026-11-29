@@ -195,6 +195,10 @@
       "mostrarOutros": {
         "nome": "Show other files",
         "dica": "Also lists files the library can't open (just for you)."
+      },
+      "imagensClicaveis": {
+        "nome": "Any chat image opens large",
+        "dica": "Clicking an image in chat opens it large, including images that didn't come from the library (pasted by other modules, links etc.)."
       }
     },
     "Favoritos": "Favorites",
@@ -205,7 +209,7 @@
       "VoltarRaiz": "Back to the main folder",
       "Placeholder": "Paste Drive, Dropbox or direct links (several separated by spaces) and press Enter",
       "Adicionar": "Add links",
-      "DicaDrive": "Drag files from the folder below into this window, or select (Ctrl+A), copy (Ctrl+C) and paste here. They go into \"My links\" with their names.",
+      "DicaDrive": "This is Google's own page: clicking doesn't select anything. Drag its files to \"My links\" (you can drag several in a row) or straight into the chat box. You can also click an empty spot in the folder, Ctrl+A, Ctrl+C and paste (Ctrl+V) into this window.",
       "Lendo": "Reading links…",
       "Adicionados": "{n} link(s) in the list",
       "Nenhum": "No link recognized."

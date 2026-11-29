@@ -6,7 +6,7 @@ Módulo para **Foundry VTT 14** que abre o seu acervo de imagens, sons, vídeos,
 O acervo grande fica onde está. Só o que você envia vai para o servidor, e as imagens vão em WebP no tamanho
 escolhido: uma imagem 4K de 15 MB vira cerca de 300 KB na qualidade *Leve*.
 
-> Em desenvolvimento (v0.2.0). Funciona com qualquer sistema.
+> Em desenvolvimento (v0.2.1). Funciona com qualquer sistema.
 
 ## Recursos
 
@@ -58,9 +58,10 @@ Por isso a aba do Drive funciona assim:
 
 1. **+ → Google Drive ou links** e cole o link da pasta. Ela precisa estar compartilhada como *qualquer pessoa com o link*.
    Pastas antigas (o ID começa com `0B`) só abrem com o `resourcekey` que vem no link; cole o link inteiro.
-2. Em **Pasta do Drive**, a pasta aparece embutida, com as miniaturas do Google.
-3. Arraste os arquivos dessa pasta para a janela, ou selecione tudo (Ctrl+A), copie (Ctrl+C) e cole na janela. Eles entram
-   em **Meus links** com o nome certo.
+2. Em **Pasta do Drive**, a pasta aparece embutida, com as miniaturas do Google. É a página do próprio Google:
+   clicar nela não seleciona nada (e não abre mais o navegador).
+3. **Arraste** os arquivos dessa pasta para **Meus links** (vários seguidos) ou direto para a **caixa do chat**. Ou clique
+   num espaço vazio da pasta, Ctrl+A, Ctrl+C e cole (Ctrl+V) na janela. Eles entram em **Meus links** com o nome certo.
 4. A partir daí funcionam como os outros: prévia, chat, mostrar, diário, playlist, arrastar para a cena. As imagens são
    baixadas do Drive, reduzidas e enviadas ao seu servidor; os jogadores não acessam o Drive.
 
@@ -101,6 +102,7 @@ Os nomes levam uma marca do conteúdo, por isso o mesmo arquivo não se repete.
 | Colar imagens no chat | ligado |
 | Qualidade das imagens coladas no chat | Leve |
 | Mostrar o nome do arquivo | desligado |
+| Qualquer imagem do chat abre grande | ligado |
 | Jogadores podem abrir o acervo | desligado |
 | Pasta de envio | `worlds/<mundo>/nean-acervo` |
 | Mostrar outros arquivos (de cada usuário) | desligado |

@@ -195,6 +195,10 @@
       "mostrarOutros": {
         "nome": "Mostrar outros arquivos",
         "dica": "Mostra na lista também os arquivos que o acervo não sabe abrir (só para você)."
+      },
+      "imagensClicaveis": {
+        "nome": "Qualquer imagem do chat abre grande",
+        "dica": "Clicar numa imagem do chat abre a imagem grande, mesmo as que não vieram do acervo (coladas por outros módulos, links etc.)."
       }
     },
     "Favoritos": "Favoritos",
@@ -205,7 +209,7 @@
       "VoltarRaiz": "Voltar à pasta principal",
       "Placeholder": "Cole links do Drive, Dropbox ou diretos (vários separados por espaço) e Enter",
       "Adicionar": "Adicionar links",
-      "DicaDrive": "Arraste os arquivos da pasta abaixo para esta janela, ou selecione (Ctrl+A), copie (Ctrl+C) e cole aqui. Eles entram em \"Meus links\" com o nome.",
+      "DicaDrive": "Esta é a página do próprio Google: clicar não seleciona nada. Arraste os arquivos dela para \"Meus links\" (dá para arrastar vários seguidos) ou direto para a caixa do chat. Também dá para clicar num espaço vazio da pasta, Ctrl+A, Ctrl+C e colar (Ctrl+V) nesta janela.",
       "Lendo": "Lendo os links…",
       "Adicionados": "{n} link(s) na lista",
       "Nenhum": "Nenhum link reconhecido."

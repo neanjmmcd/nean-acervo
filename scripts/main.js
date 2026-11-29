@@ -7,7 +7,8 @@ import { ID, podeUsar, t } from "./constantes.js";
 import { JanelaAcervo } from "./janela.js";
 import { abrirImagem, enviarAoChat } from "./acoes.js";
 import { arrasto, enviarArquivo, prepararMidia, reduzirImagem } from "./midia.js";
-import { registrarRecentes } from "./fontes.js";
+import { criarFonte, registrarRecentes } from "./fontes.js";
+import { analisarLink, descobrirTipo, linksDoEvento, urlDoItem } from "./links.js";
 import { db } from "./db.js";
 import { converterParaOgg } from "./audio.js";
 
@@ -47,6 +48,7 @@ Hooks.once("init", () => {
     choices: { leve: "NEAN_ACERVO.Qualidade.leve", boa: "NEAN_ACERVO.Qualidade.boa", original: "NEAN_ACERVO.Qualidade.original" }
   });
   mundo("mostrarNome", Boolean, false);
+  mundo("imagensClicaveis", Boolean, true);
   mundo("jogadores", Boolean, false);
   mundo("pastaEnvio", String, "");
   game.settings.register(ID, "mostrarOutros", {
@@ -99,7 +101,12 @@ Hooks.on("renderJournalDirectory", (_app, html) => {
 
 /* Imagens do chat: clique abre grande */
 Hooks.on("renderChatMessageHTML", (_msg, html) => {
-  for (const img of html.querySelectorAll?.(".nean-acervo-img") ?? []) {
+  const todas = game.settings.get(ID, "imagensClicaveis");
+  const seletor = todas ? ".nean-acervo-img, .message-content img" : ".nean-acervo-img";
+  for (const img of html.querySelectorAll?.(seletor) ?? []) {
+    if (img.closest("a, button") || img.dataset.neanAcervo) continue;
+    img.dataset.neanAcervo = "1";
+    img.classList.add("nean-acervo-clicavel");
     img.addEventListener("click", ev => {
       ev.preventDefault();
       abrirImagem(img.getAttribute("src"), img.dataset.titulo || "");
@@ -188,6 +195,33 @@ Hooks.on("dropItemSheetData", (item, _sheet, data) => {
   return false;
 });
 
+/** Links de mídia (Drive, imagens, sons) soltos na caixa do chat: baixa, reduz, envia e posta */
+const MIDIA = ["imagem", "video", "audio", "?"];
+function linksDeMidia(dt) {
+  return linksDoEvento(dt).map(l => ({ ...l, item: analisarLink(l.url, l.titulo) })).filter(l => l.item && MIDIA.includes(l.item.tipo));
+}
+async function postarLinks(links) {
+  if (!game.user.can("FILES_UPLOAD")) return ui.notifications.warn(t("Erro.SemPermissao"));
+  const fonte = criarFonte({ id: "chat-links", nome: "Links", tipo: "links", itens: [] });   // não fica salva
+  const q = game.settings.get(ID, "qualidadeChat");
+  const aviso = ui.notifications.info(t("Status.EnviandoChat", { n: links.length }), { permanent: true });
+  try {
+    const itens = [];
+    for (const { item } of links) {
+      if (item.tipo === "?") item.tipo = await descobrirTipo(item);
+      if (!["imagem", "video", "audio"].includes(item.tipo)) continue;
+      const e = { nome: item.nome, caminho: item.id, tipo: item.tipo, ext: item.ext, url: urlDoItem(item), drive: item.drive, chave: item.chave };
+      itens.push({ url: await prepararMidia(fonte, e, q), entrada: e });
+    }
+    if (itens.length) { await enviarAoChat(itens, { modo: "todos" }); registrarRecentes(itens); }
+  } catch (err) {
+    console.error("Nean Acervo |", err);
+    ui.notifications.error(t("Erro.Geral", { msg: err.message }));
+  } finally {
+    ui.notifications.remove(aviso);
+  }
+}
+
 const imagensDe = lista => [...(lista ?? [])].filter(f => f.type?.startsWith("image/"));
 const naCaixaDoChat = alvo => alvo?.closest?.("#chat-message, .chat-form");
 
@@ -211,7 +245,14 @@ document.addEventListener("drop", ev => {
   }
   if (!game.settings.get(ID, "colarNoChat")) return;
   const files = imagensDe(ev.dataTransfer?.files);
-  if (!files.length) return;
+  if (!files.length) {
+    const links = linksDeMidia(ev.dataTransfer);
+    if (!links.length) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    postarLinks(links);
+    return;
+  }
   ev.preventDefault();
   ev.stopPropagation();
   postarImagens(files);

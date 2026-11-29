@@ -546,6 +546,8 @@ export class JanelaAcervo extends ApplicationV2 {
         const fr = document.createElement("iframe");
         fr.className = "na-drive";
         fr.src = urlPasta;
+        // Sem "allow-popups": clicar num arquivo não abre o navegador; arrastar continua funcionando
+        fr.setAttribute("sandbox", "allow-scripts allow-same-origin");
         lista.append(fr);
         this.visiveis = [];
         this.#atualizarBotoes();
@@ -621,6 +623,13 @@ export class JanelaAcervo extends ApplicationV2 {
     const novos = await f.adicionar(links);
     this.#status(novos.length ? t("Links.Adicionados", { n: novos.length }) : t("Links.Nenhum"));
     if (!novos.length) return;
+    if (this.modoDrive && this.ativa === f) {
+      const botao = this.element.querySelector('.na-links-modos [data-modo="itens"]');
+      if (botao) botao.innerHTML = `<i class="fa-solid fa-list"></i> ${t("Links.Meus", { n: f.itens.length })}`;
+      botao?.classList.add("na-piscar");
+      setTimeout(() => botao?.classList.remove("na-piscar"), 900);
+      return;
+    }
     this.modoDrive = false;
     if (this.ativa !== f) await this.#ativar(f.id, { manterModo: true });
     else await this.#abrirPasta("");
