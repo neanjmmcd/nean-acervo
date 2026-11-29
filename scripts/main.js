@@ -10,6 +10,7 @@ import { arrasto, enviarArquivo, prepararMidia, reduzirImagem } from "./midia.js
 import { criarFonte, registrarRecentes } from "./fontes.js";
 import { analisarLink, descobrirTipo, linksDoEvento, urlDoItem } from "./links.js";
 import { db } from "./db.js";
+import { JanelaDrive } from "./configdrive.js";
 import { converterParaOgg } from "./audio.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -17,6 +18,11 @@ const { ApplicationV2 } = foundry.applications.api;
 /** Botão nas configurações do módulo: só abre a janela */
 class AbrirAcervo extends ApplicationV2 {
   render() { JanelaAcervo.abrir(); return this; }
+}
+
+/** Botão nas configurações (só o mestre): chave do Google Drive */
+class AbrirDrive extends ApplicationV2 {
+  render() { JanelaDrive.abrir(); return this; }
 }
 
 /** Botão nas configurações: apaga as miniaturas guardadas neste computador */
@@ -37,6 +43,10 @@ Hooks.once("init", () => {
   game.settings.registerMenu(ID, "abrir", {
     name: "NEAN_ACERVO.Config.abrir.nome", label: "NEAN_ACERVO.Config.abrir.botao", hint: "NEAN_ACERVO.Config.abrir.dica",
     icon: "fa-solid fa-photo-film", type: AbrirAcervo, restricted: false
+  });
+  game.settings.registerMenu(ID, "drive", {
+    name: "NEAN_ACERVO.Config.drive.nome", label: "NEAN_ACERVO.Config.drive.botao", hint: "NEAN_ACERVO.Config.drive.dica",
+    icon: "fa-brands fa-google-drive", type: AbrirDrive, restricted: true
   });
   game.settings.registerMenu(ID, "limparMiniaturas", {
     name: "NEAN_ACERVO.Config.limparMiniaturas.nome", label: "NEAN_ACERVO.Config.limparMiniaturas.botao",
@@ -63,6 +73,8 @@ Hooks.once("init", () => {
   cliente("buscaSub", Boolean, false);
   cliente("qualidade", String, "leve");
   cliente("ultimaAba", String, "");
+  // Chave do Google Drive: só neste navegador (as configurações do mundo podem ser lidas por todos)
+  cliente("chaveGoogle", String, "");
 
   game.keybindings.register(ID, "abrir", {
     name: "NEAN_ACERVO.Atalho", editable: [],

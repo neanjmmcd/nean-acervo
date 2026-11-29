@@ -36,7 +36,8 @@
       "DicaOrdem": "Para mudar a ordem, arraste a aba para o lado de outra.",
       "Links": "Google Drive ou links",
       "LinksNome": "Links",
-      "DicaLinksNova": "Opcional. A pasta precisa estar compartilhada como \"qualquer pessoa com o link\". Sem chave de API o Google não deixa listar a pasta: ela aparece embutida e você arrasta (ou copia e cola) os arquivos para a lista. Também aceita links soltos do Drive, do Dropbox ou diretos."
+      "DicaLinksNova": "Opcional. A pasta precisa estar compartilhada como \"qualquer pessoa com o link\" (cole o link inteiro). Com a chave do Google (Configurações do módulo → Configurar o Google Drive), a pasta aparece como lista normal. Sem chave, aparece a página do Google e você arrasta os arquivos. Também aceita links soltos do Drive, do Dropbox ou diretos.",
+      "DicaDriveApi": "Pasta do Google Drive (com chave): lista como uma pasta do computador."
     },
     "Acesso": {
       "Pedir": "O navegador precisa da sua autorização para ler a pasta <b>{nome}</b> nesta sessão.",
@@ -201,6 +202,11 @@
       "imagensClicaveis": {
         "nome": "Qualquer imagem do chat abre grande",
         "dica": "Clicar numa imagem do chat abre a imagem grande, mesmo as que não vieram do acervo (coladas por outros módulos, links etc.)."
+      },
+      "drive": {
+        "nome": "Google Drive",
+        "botao": "Configurar o Google Drive",
+        "dica": "Chave gratuita do Google para listar pastas do Drive dentro do acervo (com subpastas, prévia e busca). Sem chave, a pasta aparece pela página do Google."
       }
     },
     "Favoritos": "Favoritos",
@@ -215,6 +221,42 @@
       "Lendo": "Lendo os links…",
       "Adicionados": "{n} link(s) na lista",
       "Nenhum": "Nenhum link reconhecido."
+    },
+    "Drive": {
+      "Titulo": "Google Drive",
+      "Explica": "Com uma chave de API gratuita do Google, as pastas do Drive aparecem na lista do acervo como uma pasta do computador. A chave só lê pastas compartilhadas como <b>qualquer pessoa com o link</b> e não dá acesso à sua conta.",
+      "Passo1": "Abra <b>console.cloud.google.com</b>, entre com uma conta do Google e crie um projeto (qualquer nome, ex.: Nean Acervo).",
+      "Passo2": "Em <b>APIs e serviços → Biblioteca</b>, procure <b>Google Drive API</b> e clique em <b>Ativar</b>.",
+      "Passo3": "Em <b>APIs e serviços → Credenciais</b>, clique em <b>Criar credenciais → Chave de API</b>.",
+      "Passo4": "Na chave criada, em <b>Restrições de API</b>, escolha <b>Restringir chave</b> e marque só a <b>Google Drive API</b>. Salve.",
+      "Passo5": "Copie a chave (começa com <code>AIza</code>), cole abaixo, teste e salve.",
+      "Chave": "Chave de API",
+      "Mostrar": "Mostrar / esconder",
+      "PastaTeste": "Pasta para testar (opcional)",
+      "Testar": "Testar",
+      "Testando": "Testando…",
+      "Salvar": "Salvar",
+      "Apagar": "Apagar chave",
+      "Ok": "A chave funciona.",
+      "OkPasta": "A chave funciona e leu a pasta <b>{nome}</b>.",
+      "Salva": "Chave do Google salva neste navegador.",
+      "Apagada": "Chave do Google apagada deste navegador: as abas do Drive voltam para a página do Google.",
+      "Privacidade": "A chave fica só neste navegador (não vai para o mundo nem para os jogadores). Outro mestre da mesa precisa colar a chave no navegador dele.",
+      "TentarDeNovo": "Tentar de novo",
+      "UsarSemChave": "Ver pela página do Google",
+      "Configurar": "Configurar a chave",
+      "Erro": {
+        "SemChave": "Nenhuma chave do Google configurada.",
+        "ChaveInvalida": "O Google não aceitou a chave: confira se ela foi copiada inteira.",
+        "ApiDesligada": "A Google Drive API não está ativada no projeto da chave (passo 2). Depois de ativar, pode levar alguns minutos.",
+        "ChaveRestrita": "A chave tem uma restrição que bloqueia este uso (site ou API). Deixe só a restrição da Google Drive API.",
+        "PastaNaoAchada": "Pasta não encontrada: ela precisa estar compartilhada como \"qualquer pessoa com o link\". Pastas antigas precisam do link inteiro (com resourcekey).",
+        "NaoEPasta": "Esse link é de um arquivo, não de uma pasta.",
+        "SemPermissao": "O Google negou o acesso a esta pasta (compartilhamento restrito).",
+        "Limite": "Limite de uso do Google atingido. Tente de novo daqui a pouco.",
+        "Rede": "Sem conexão com o Google.",
+        "Outro": "O Google recusou o pedido."
+      }
     }
   }
 }

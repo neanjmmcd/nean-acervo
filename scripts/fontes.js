@@ -12,6 +12,7 @@
 import { FP, extDe, tipoDe, t } from "./constantes.js";
 import { db } from "./db.js";
 import { analisarLink, descobrirTipo, drive, urlDoItem } from "./links.js";
+import { listarPasta, temChave, urlsArquivo } from "./driveapi.js";
 
 export const temAcessoDireto = () => window.isSecureContext && typeof window.showDirectoryPicker === "function";
 const juntar = (...p) => p.filter(Boolean).join("/");
@@ -170,15 +171,44 @@ class FonteServidor extends Fonte {
   dados() { return { ...super.dados(), raiz: this.raiz }; }
 }
 
-/** Links de arquivos; com pasta do Drive, a janela mostra a pasta embutida para arrastar os arquivos */
+/**
+ * Links de arquivos e pastas do Google Drive.
+ * - Com chave de API e pasta: lista a pasta de verdade (subpastas, prévia, busca), como uma pasta do computador.
+ *   Os caminhos são os IDs das pastas ("" = pasta da aba; "id1/id2" = subpastas).
+ * - Sem chave (ou se o Google recusar): pasta embutida do Google + "Meus links" montados à mão.
+ */
 class FonteLinks extends Fonte {
+  #chaves = new Map();   // id da pasta → resourceKey
+  #nomes = new Map();    // id da pasta → nome
+  /** Erro da API nesta sessão: a aba usa o modo sem chave até tentar de novo */
+  erroApi = null;
   get iconePadrao() { return this.pasta ? "fa-brands fa-google-drive" : "fa-solid fa-link"; }
+  get modoApi() { return !!this.pasta && temChave() && !this.erroApi; }
+  migalhas(caminho) {
+    if (!this.modoApi) return super.migalhas(caminho);
+    const ids = String(caminho ?? "").split("/").filter(Boolean);
+    return [{ nome: this.nome, caminho: "" }, ...ids.map((id, i) => ({ nome: this.#nomes.get(id) ?? id, caminho: ids.slice(0, i + 1).join("/") }))];
+  }
+  async #listarApi(caminho) {
+    if (this.pastaChave) this.#chaves.set(this.pasta, this.pastaChave);
+    const id = String(caminho ?? "").split("/").filter(Boolean).at(-1) ?? this.pasta;
+    const { pastas, arquivos } = await listarPasta(id, this.#chaves);
+    for (const p of pastas) { this.#nomes.set(p.id, p.nome); if (p.chave) this.#chaves.set(p.id, p.chave); }
+    return [
+      ...pastas.map(p => ({ nome: p.nome, caminho: juntar(caminho, p.id), pasta: true, tipo: "pasta", ext: "" })),
+      ...arquivos.map(a => ({
+        nome: a.nome, caminho: juntar(caminho, a.id), pasta: false, tipo: a.tipo, ext: a.ext,
+        tamanho: a.tamanho, data: a.data, drive: a.id, chave: a.chave, ...urlsArquivo(a)
+      }))
+    ];
+  }
   /** Pasta do Drive mostrada embutida: a da aba ou uma subpasta aberta com duplo clique */
   urlPasta(sub) {
     const p = sub ?? (this.pasta ? { id: this.pasta, chave: this.pastaChave } : null);
     return p ? drive.pasta(p.id, p.chave) : null;
   }
-  async listar() {
+  async listar(caminho = "") {
+    if (this.modoApi) return this.#listarApi(caminho);
     return (this.itens ?? []).map(i => i.tipo === "pasta"
       ? { nome: i.nome, caminho: i.id, pasta: true, tipo: "pasta", ext: "", pastaDrive: i.pastaDrive, chave: i.chave, data: i.quando }
       : {

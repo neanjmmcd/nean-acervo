@@ -7,6 +7,8 @@ import {
 import { arrasto, cancelarMiniaturas, dimensoesReduzidas, miniatura, prepararMidia } from "./midia.js";
 import { KBPS, vaiConverter } from "./audio.js";
 import { drive, linksDoEvento, pastaDrive } from "./links.js";
+import { infoPasta, temChave } from "./driveapi.js";
+import { JanelaDrive } from "./configdrive.js";
 import {
   abrirImagem, adicionarPlaylist, criarDiario, enviarAoChat, escolherJogadores, mostrarParaTodos,
   perguntarDiario, perguntarPlaylist, tocarParaTodos
@@ -125,6 +127,9 @@ export class JanelaAcervo extends ApplicationV2 {
   }
 
   _replaceHTML(result, content) { content.replaceChildren(result); }
+
+  /** Reabre a aba atual do zero (ex.: depois de salvar a chave do Google) */
+  recarregar() { return this.#ativar(this.ativa?.id); }
 
   async _onRender(context, options) {
     await super._onRender?.(context, options);
@@ -263,7 +268,7 @@ export class JanelaAcervo extends ApplicationV2 {
     if (f.tipo === "temporaria") return t("Aba.DicaTemporaria") + config;
     if (f.tipo === "colados") return t("Aba.DicaColados") + config;
     if (f.tipo === "servidor") return t("Aba.DicaServidor", { raiz: f.raiz || "Data" }) + config;
-    if (f.tipo === "links") return t(f.pasta ? "Aba.DicaDrive" : "Aba.DicaLinks") + config;
+    if (f.tipo === "links") return t(f.modoApi ? "Aba.DicaDriveApi" : f.pasta ? "Aba.DicaDrive" : "Aba.DicaLinks") + config;
     return t("Aba.DicaPasta") + config;
   }
 
@@ -326,7 +331,11 @@ export class JanelaAcervo extends ApplicationV2 {
 
   async #ativar(id, { manterModo = false } = {}) {
     this.ativa = this.fontes.find(f => f.id === id) ?? null;
-    if (!manterModo) { this.subpastaDrive = null; this.modoDrive = this.ativa?.tipo === "links" && !!this.ativa.pasta && !(this.ativa.itens?.length); }
+    if (!manterModo) {
+      this.subpastaDrive = null;
+      const f = this.ativa;
+      this.modoDrive = f?.tipo === "links" && !!f.pasta && !f.modoApi && !(f.itens?.length);
+    }
     if (this.ativa) setPref("ultimaAba", this.ativa.id);
     this.#desenharAbas();
     this.busca = "";
@@ -364,7 +373,9 @@ export class JanelaAcervo extends ApplicationV2 {
     if (!r) return;
     const p = pastaDrive(r.link);
     if (r.link?.trim() && !p) ui.notifications.warn(t("Aviso.LinkPastaInvalido"));
-    const nome = r.nome?.trim() || (p ? "Google Drive" : t("Aba.LinksNome"));
+    let nome = r.nome?.trim();
+    if (!nome && p && temChave()) { try { nome = (await infoPasta(p.id, p.chave)).nome; } catch { /* o erro aparece ao abrir a aba */ } }
+    nome ||= p ? "Google Drive" : t("Aba.LinksNome");
     await this.#incluir(criarFonte({ id: foundry.utils.randomID(16), nome, tipo: "links", pasta: p?.id ?? null, pastaChave: p?.chave ?? null, itens: [], ordem: Date.now() }));
     if (p) { this.modoDrive = true; this.#desenharLista(); }
   }
@@ -491,6 +502,23 @@ export class JanelaAcervo extends ApplicationV2 {
       console.error(e);
       this.entradas = [];
       if (caminho) return this.#abrirPasta("", {});           // pasta sumiu: volta para a raiz
+      // Drive com chave recusado: explica e oferece o modo sem chave
+      if (f.tipo === "links" && f.modoApi) {
+        lista.innerHTML = `<div class="na-vazio"><i class="fa-brands fa-google-drive"></i><p>${esc(e.message)}</p>
+          <div class="na-botoes-erro">
+            <button type="button" data-erro="tentar"><i class="fa-solid fa-rotate"></i> ${t("Drive.TentarDeNovo")}</button>
+            <button type="button" data-erro="semchave"><i class="fa-solid fa-window-maximize"></i> ${t("Drive.UsarSemChave")}</button>
+            ${game.user.isGM ? `<button type="button" data-erro="config"><i class="fa-solid fa-key"></i> ${t("Drive.Configurar")}</button>` : ""}
+          </div></div>`;
+        lista.querySelector('[data-erro="tentar"]').addEventListener("click", () => this.#abrirPasta(""));
+        lista.querySelector('[data-erro="semchave"]').addEventListener("click", () => {
+          f.erroApi = e.motivo ?? "Outro";
+          this.modoDrive = !(f.itens?.length);
+          this.#abrirPasta("");
+        });
+        lista.querySelector('[data-erro="config"]')?.addEventListener("click", () => JanelaDrive.abrir());
+        return;
+      }
       lista.innerHTML = `<div class="na-vazio"><i class="fa-solid fa-triangle-exclamation"></i><p>${t("Erro.Listar", { msg: esc(e.message) })}</p></div>`;
       return;
     }
@@ -538,7 +566,7 @@ export class JanelaAcervo extends ApplicationV2 {
     this.visiveis = this.#ordenar(itens);
     lista.className = `na-lista na-vista-${pref("vista")}`;
     lista.innerHTML = "";
-    if (this.ativa.tipo === "links") {
+    if (this.ativa.tipo === "links" && !this.ativa.modoApi) {
       lista.append(this.#barraLinks());
       const urlPasta = this.modoDrive ? this.ativa.urlPasta(this.subpastaDrive) : null;
       if (urlPasta) {

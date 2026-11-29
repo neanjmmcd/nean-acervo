@@ -36,7 +36,8 @@
       "DicaOrdem": "To reorder, drag the tab next to another one.",
       "Links": "Google Drive or links",
       "LinksNome": "Links",
-      "DicaLinksNova": "Optional. The folder must be shared as \"anyone with the link\". Without an API key Google does not allow listing the folder: it is shown embedded and you drag (or copy and paste) the files into the list. Loose Drive, Dropbox or direct links also work."
+      "DicaLinksNova": "Optional. The folder must be shared as \"anyone with the link\" (paste the full link). With the Google key (Module settings → Set up Google Drive), the folder shows up as a normal list. Without a key, Google's page is shown and you drag the files. Loose Drive, Dropbox or direct links also work.",
+      "DicaDriveApi": "Google Drive folder (with key): listed like a computer folder."
     },
     "Acesso": {
       "Pedir": "The browser needs your permission to read the <b>{nome}</b> folder this session.",
@@ -201,6 +202,11 @@
       "imagensClicaveis": {
         "nome": "Any chat image opens large",
         "dica": "Clicking an image in chat opens it large, including images that didn't come from the library (pasted by other modules, links etc.)."
+      },
+      "drive": {
+        "nome": "Google Drive",
+        "botao": "Set up Google Drive",
+        "dica": "Free Google key to list Drive folders inside the library (with subfolders, preview and search). Without a key, the folder is shown through Google's page."
       }
     },
     "Favoritos": "Favorites",
@@ -215,6 +221,42 @@
       "Lendo": "Reading links…",
       "Adicionados": "{n} link(s) in the list",
       "Nenhum": "No link recognized."
+    },
+    "Drive": {
+      "Titulo": "Google Drive",
+      "Explica": "With a free Google API key, Drive folders show up in the library list like a computer folder. The key only reads folders shared as <b>anyone with the link</b> and gives no access to your account.",
+      "Passo1": "Open <b>console.cloud.google.com</b>, sign in with a Google account and create a project (any name, e.g. Nean Acervo).",
+      "Passo2": "In <b>APIs &amp; Services → Library</b>, search for <b>Google Drive API</b> and click <b>Enable</b>.",
+      "Passo3": "In <b>APIs &amp; Services → Credentials</b>, click <b>Create credentials → API key</b>.",
+      "Passo4": "On the new key, under <b>API restrictions</b>, choose <b>Restrict key</b> and tick only <b>Google Drive API</b>. Save.",
+      "Passo5": "Copy the key (it starts with <code>AIza</code>), paste it below, test and save.",
+      "Chave": "API key",
+      "Mostrar": "Show / hide",
+      "PastaTeste": "Folder to test (optional)",
+      "Testar": "Test",
+      "Testando": "Testing…",
+      "Salvar": "Save",
+      "Apagar": "Delete key",
+      "Ok": "The key works.",
+      "OkPasta": "The key works and read the folder <b>{nome}</b>.",
+      "Salva": "Google key saved in this browser.",
+      "Apagada": "Google key deleted from this browser: Drive tabs go back to Google's page.",
+      "Privacidade": "The key stays in this browser only (not in the world, not with the players). Another GM at the table has to paste the key in their own browser.",
+      "TentarDeNovo": "Try again",
+      "UsarSemChave": "View through Google's page",
+      "Configurar": "Set up the key",
+      "Erro": {
+        "SemChave": "No Google key set up.",
+        "ChaveInvalida": "Google did not accept the key: check that it was copied in full.",
+        "ApiDesligada": "The Google Drive API is not enabled in the key's project (step 2). After enabling it, it may take a few minutes.",
+        "ChaveRestrita": "The key has a restriction that blocks this use (website or API). Keep only the Google Drive API restriction.",
+        "PastaNaoAchada": "Folder not found: it must be shared as \"anyone with the link\". Old folders need the full link (with resourcekey).",
+        "NaoEPasta": "That link is a file, not a folder.",
+        "SemPermissao": "Google denied access to this folder (restricted sharing).",
+        "Limite": "Google usage limit reached. Try again in a moment.",
+        "Rede": "No connection to Google.",
+        "Outro": "Google refused the request."
+      }
     }
   }
 }

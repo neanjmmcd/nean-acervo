@@ -6,14 +6,14 @@ Módulo para **Foundry VTT 14** que abre o seu acervo de imagens, sons, vídeos,
 O acervo grande fica onde está. Só o que você envia vai para o servidor, e as imagens vão em WebP no tamanho
 escolhido: uma imagem 4K de 15 MB vira cerca de 300 KB na qualidade *Leve*.
 
-> Em desenvolvimento (v0.2.3). Funciona com qualquer sistema.
+> Em desenvolvimento (v0.3.0). Funciona com qualquer sistema.
 
 ## Recursos
 
 - **Abas de pastas**: clique em **+** e escolha
   - **Pasta do computador**: o navegador lembra a pasta entre sessões (pede um clique de "Permitir acesso" ao reabrir);
   - **Pasta do servidor do Foundry**: qualquer pasta dentro de `Data`;
-  - **Google Drive ou links**: veja abaixo.
+  - **Google Drive ou links**: pasta do Drive (com chave do Google, vira uma lista normal) ou links soltos. Veja abaixo.
   Arrastar uma pasta do Windows Explorer para a janela também cria uma aba.
 - **Abas configuráveis**: duplo clique ou botão direito na aba muda o nome, a **cor** e o **ícone**; arraste a aba para
   mudar a ordem.
@@ -51,22 +51,46 @@ escolhido: uma imagem 4K de 15 MB vira cerca de 300 KB na qualidade *Leve*.
 Por padrão só o mestre abre a janela. A configuração *Jogadores podem abrir o acervo* libera para jogadores com a
 permissão **Enviar novos arquivos**.
 
-## Google Drive (sem chave de API)
+## Google Drive
 
-Sem chave de API o Google **não deixa o navegador listar uma pasta**, mas deixa **baixar** os arquivos compartilhados.
-Por isso a aba do Drive funciona assim:
+Clique em **+ → Google Drive ou links** e cole o link da pasta. Ela precisa estar compartilhada como
+*qualquer pessoa com o link*. Pastas antigas (o ID começa com `0B`) só abrem com o `resourcekey` que vem no link:
+cole o link inteiro.
 
-1. **+ → Google Drive ou links** e cole o link da pasta. Ela precisa estar compartilhada como *qualquer pessoa com o link*.
-   Pastas antigas (o ID começa com `0B`) só abrem com o `resourcekey` que vem no link; cole o link inteiro.
-2. Em **Pasta do Drive**, a pasta aparece embutida, com as miniaturas do Google. É a página do próprio Google:
-   clicar num arquivo abre o Drive no navegador, então **não clique, arraste**.
-3. **Arraste** os arquivos dessa pasta para **Meus links** (vários seguidos) ou direto para a **caixa do chat**. Ou clique
-   num espaço vazio da pasta, Ctrl+A, Ctrl+C e cole (Ctrl+V) na janela do acervo: todos entram em **Meus links** com o
-   nome certo. Na caixa do chat dá para colar até 12 links de uma vez.
-4. A partir daí funcionam como os outros: prévia, chat, mostrar, diário, playlist, arrastar para a cena. As imagens são
-   baixadas do Drive, reduzidas e enviadas ao seu servidor; os jogadores não acessam o Drive.
+A aba funciona de dois jeitos, e o módulo escolhe sozinho:
 
-Também dá para colar links soltos do Drive, do Dropbox (o módulo troca para o link direto) ou de qualquer site.
+| | Com chave do Google (recomendado) | Sem chave |
+|---|---|---|
+| Lista | Na própria janela, igual a uma pasta do computador | A página do Google aparece embutida |
+| Selecionar, prévia, favoritar | Todos os arquivos | Só os que você arrastar para *Meus links* |
+| Subpastas, busca, filtro | Sim | Não |
+
+Nos dois jeitos, as imagens são baixadas do Drive, reduzidas e enviadas ao seu servidor: os jogadores não acessam o Drive.
+
+### Criar a chave (grátis, uma vez)
+
+1. Abra [console.cloud.google.com](https://console.cloud.google.com), entre com uma conta do Google e crie um projeto
+   (qualquer nome, por exemplo *Nean Acervo*).
+2. Em **APIs e serviços → Biblioteca**, procure **Google Drive API** e clique em **Ativar**.
+3. Em **APIs e serviços → Credenciais**, clique em **Criar credenciais → Chave de API**.
+4. Na chave criada, em **Restrições de API**, escolha **Restringir chave** e marque só a **Google Drive API**. Salve.
+5. No Foundry: *Configurações → Configurar Módulos → Nean Acervo → Configurar o Google Drive*. Cole a chave
+   (começa com `AIza`), clique em **Testar** (pode colar o link de uma pasta para testar com ela) e em **Salvar**.
+
+A chave só lê pastas compartilhadas como *qualquer pessoa com o link* e não dá acesso à sua conta. Ela fica **só no
+navegador do mestre** (não vai para o mundo nem para os jogadores); outro mestre da mesa cola a chave no navegador dele.
+O uso de uma mesa fica muito abaixo do limite gratuito do Google.
+
+Se o Google recusar a chave (copiada pela metade, API não ativada, restrição errada, pasta não compartilhada), a aba
+mostra o motivo e oferece **Ver pela página do Google**, que é o modo sem chave.
+
+### Sem chave
+
+Em **Pasta do Drive** aparece a página do próprio Google: **não clique** (abre o navegador), **arraste**. Arraste um
+arquivo para a **caixa do chat** para mandar na hora, ou para o botão **Meus links** para guardar na lista, onde ele
+ganha prévia e os botões do acervo. Também dá para colar links soltos do Drive, do Dropbox (o módulo troca para o link
+direto) ou de qualquer site na caixa de links da aba.
+
 Se um arquivo não puder ser baixado pelo navegador (arquivo grande do Drive com aviso de vírus, ou site que bloqueia), ele vai
 como link, sem reduzir, e o módulo avisa.
 
@@ -107,6 +131,7 @@ Os nomes levam uma marca do conteúdo, por isso o mesmo arquivo não se repete.
 | Jogadores podem abrir o acervo | desligado |
 | Pasta de envio | `worlds/<mundo>/nean-acervo` |
 | Mostrar outros arquivos (de cada usuário) | desligado |
+| Configurar o Google Drive (botão, só o mestre) | sem chave |
 | Limpar miniaturas (botão) | — |
 
 ## Privacidade
