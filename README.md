@@ -6,7 +6,7 @@ Módulo para **Foundry VTT 14** que abre o seu acervo de imagens, sons, vídeos,
 O acervo grande fica onde está. Só o que você envia vai para o servidor, e as imagens vão em WebP no tamanho
 escolhido: uma imagem 4K de 15 MB vira cerca de 300 KB na qualidade *Leve*.
 
-> Em desenvolvimento (v0.2.1). Funciona com qualquer sistema.
+> Em desenvolvimento (v0.2.2). Funciona com qualquer sistema.
 
 ## Recursos
 
@@ -59,9 +59,10 @@ Por isso a aba do Drive funciona assim:
 1. **+ → Google Drive ou links** e cole o link da pasta. Ela precisa estar compartilhada como *qualquer pessoa com o link*.
    Pastas antigas (o ID começa com `0B`) só abrem com o `resourcekey` que vem no link; cole o link inteiro.
 2. Em **Pasta do Drive**, a pasta aparece embutida, com as miniaturas do Google. É a página do próprio Google:
-   clicar nela não seleciona nada (e não abre mais o navegador).
+   clicar num arquivo abre o Drive no navegador, então **não clique, arraste**.
 3. **Arraste** os arquivos dessa pasta para **Meus links** (vários seguidos) ou direto para a **caixa do chat**. Ou clique
-   num espaço vazio da pasta, Ctrl+A, Ctrl+C e cole (Ctrl+V) na janela. Eles entram em **Meus links** com o nome certo.
+   num espaço vazio da pasta, Ctrl+A, Ctrl+C e cole (Ctrl+V) na janela do acervo: todos entram em **Meus links** com o
+   nome certo. Na caixa do chat dá para colar até 12 links de uma vez.
 4. A partir daí funcionam como os outros: prévia, chat, mostrar, diário, playlist, arrastar para a cena. As imagens são
    baixadas do Drive, reduzidas e enviadas ao seu servidor; os jogadores não acessam o Drive.
 

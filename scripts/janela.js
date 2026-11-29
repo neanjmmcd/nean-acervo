@@ -546,8 +546,6 @@ export class JanelaAcervo extends ApplicationV2 {
         const fr = document.createElement("iframe");
         fr.className = "na-drive";
         fr.src = urlPasta;
-        // Sem "allow-popups": clicar num arquivo não abre o navegador; arrastar continua funcionando
-        fr.setAttribute("sandbox", "allow-scripts allow-same-origin");
         lista.append(fr);
         this.visiveis = [];
         this.#atualizarBotoes();

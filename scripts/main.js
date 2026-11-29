@@ -228,7 +228,15 @@ const naCaixaDoChat = alvo => alvo?.closest?.("#chat-message, .chat-form");
 document.addEventListener("paste", ev => {
   if (!game.ready || !naCaixaDoChat(ev.target) || !game.settings.get(ID, "colarNoChat")) return;
   const files = imagensDe(ev.clipboardData?.files);
-  if (!files.length) return;
+  if (!files.length) {
+    const links = linksDeMidia(ev.clipboardData);
+    if (!links.length) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (links.length > 12) return ui.notifications.warn(t("Aviso.MuitosLinksChat", { n: links.length }));
+    postarLinks(links);
+    return;
+  }
   ev.preventDefault();
   ev.stopPropagation();
   postarImagens(files);

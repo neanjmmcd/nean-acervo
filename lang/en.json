@@ -148,7 +148,8 @@
       "LinkPastaInvalido": "That doesn't look like a Google Drive folder link.",
       "SemReducao": "{n} file(s) could not be downloaded and were sent as links, not reduced.",
       "SoltarCena": "You can drop images, videos and sounds on the scene.",
-      "SoltarFicha": "Only images can be dropped on a sheet (they become the portrait)."
+      "SoltarFicha": "Only images can be dropped on a sheet (they become the portrait).",
+      "MuitosLinksChat": "{n} links pasted into chat at once. To bring a whole folder, paste it into the Nean Acervo window (Drive tab)."
     },
     "Erro": {
       "Geral": "Nean Acervo: {msg}",
@@ -209,7 +210,7 @@
       "VoltarRaiz": "Back to the main folder",
       "Placeholder": "Paste Drive, Dropbox or direct links (several separated by spaces) and press Enter",
       "Adicionar": "Add links",
-      "DicaDrive": "This is Google's own page: clicking doesn't select anything. Drag its files to \"My links\" (you can drag several in a row) or straight into the chat box. You can also click an empty spot in the folder, Ctrl+A, Ctrl+C and paste (Ctrl+V) into this window.",
+      "DicaDrive": "This is Google's own page: don't click (it opens the browser), drag. Drag files to \"My links\" (several in a row) or straight into the chat box. To bring the whole folder: click an empty spot in it, Ctrl+A, Ctrl+C and paste (Ctrl+V) here in the window.",
       "Lendo": "Reading links…",
       "Adicionados": "{n} link(s) in the list",
       "Nenhum": "No link recognized."

@@ -148,7 +148,8 @@
       "LinkPastaInvalido": "Esse não parece um link de pasta do Google Drive.",
       "SemReducao": "{n} arquivo(s) não puderam ser baixados e foram como link, sem reduzir.",
       "SoltarCena": "Na cena dá para soltar imagens, vídeos e sons.",
-      "SoltarFicha": "Na ficha dá para soltar só imagens (viram o retrato)."
+      "SoltarFicha": "Na ficha dá para soltar só imagens (viram o retrato).",
+      "MuitosLinksChat": "{n} links colados de uma vez no chat. Para trazer uma pasta inteira, cole na janela do Nean Acervo (aba do Drive)."
     },
     "Erro": {
       "Geral": "Nean Acervo: {msg}",
@@ -209,7 +210,7 @@
       "VoltarRaiz": "Voltar à pasta principal",
       "Placeholder": "Cole links do Drive, Dropbox ou diretos (vários separados por espaço) e Enter",
       "Adicionar": "Adicionar links",
-      "DicaDrive": "Esta é a página do próprio Google: clicar não seleciona nada. Arraste os arquivos dela para \"Meus links\" (dá para arrastar vários seguidos) ou direto para a caixa do chat. Também dá para clicar num espaço vazio da pasta, Ctrl+A, Ctrl+C e colar (Ctrl+V) nesta janela.",
+      "DicaDrive": "Esta é a página do próprio Google: não clique (abre o navegador), arraste. Arraste os arquivos para \"Meus links\" (vários seguidos) ou direto para a caixa do chat. Para trazer a pasta toda: clique num espaço vazio dela, Ctrl+A, Ctrl+C e cole (Ctrl+V) aqui na janela.",
       "Lendo": "Lendo os links…",
       "Adicionados": "{n} link(s) na lista",
       "Nenhum": "Nenhum link reconhecido."
