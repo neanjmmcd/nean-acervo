@@ -207,6 +207,11 @@
         "nome": "Google Drive",
         "botao": "Set up Google Drive",
         "dica": "Free Google key to list Drive folders inside the library (with subfolders, preview and search). Without a key, the folder is shown through Google's page."
+      },
+      "manual": {
+        "nome": "Manual",
+        "botao": "Open the manual",
+        "dica": "How to use the library and every setting, with pictures."
       }
     },
     "Favoritos": "Favorites",
@@ -257,6 +262,10 @@
         "Rede": "No connection to Google.",
         "Outro": "Google refused the request."
       }
+    },
+    "Manual": {
+      "Titulo": "Nean Acervo Manual",
+      "Abrir": "Manual"
     }
   }
 }

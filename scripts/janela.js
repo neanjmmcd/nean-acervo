@@ -9,6 +9,7 @@ import { KBPS, vaiConverter } from "./audio.js";
 import { drive, linksDoEvento, pastaDrive } from "./links.js";
 import { infoPasta, temChave } from "./driveapi.js";
 import { JanelaDrive } from "./configdrive.js";
+import { ManualAcervo } from "./manual.js";
 import {
   abrirImagem, adicionarPlaylist, criarDiario, enviarAoChat, escolherJogadores, mostrarParaTodos,
   perguntarDiario, perguntarPlaylist, tocarParaTodos
@@ -29,7 +30,17 @@ export class JanelaAcervo extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "nean-acervo-janela",
     classes: [ID],
-    window: { title: "NEAN_ACERVO.Titulo", icon: "fa-solid fa-photo-film", resizable: true },
+    window: {
+      title: "NEAN_ACERVO.Titulo", icon: "fa-solid fa-photo-film", resizable: true,
+      controls: [
+        { icon: "fa-solid fa-book-open", label: "NEAN_ACERVO.Manual.Abrir", action: "manual" },
+        { icon: "fa-brands fa-google-drive", label: "NEAN_ACERVO.Config.drive.botao", action: "configDrive", visible: () => game.user.isGM }
+      ]
+    },
+    actions: {
+      manual: () => ManualAcervo.abrir(),
+      configDrive: () => JanelaDrive.abrir()
+    },
     position: { width: Math.min(1100, window.innerWidth - 60), height: Math.min(720, window.innerHeight - 60) }
   };
 

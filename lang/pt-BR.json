@@ -207,6 +207,11 @@
         "nome": "Google Drive",
         "botao": "Configurar o Google Drive",
         "dica": "Chave gratuita do Google para listar pastas do Drive dentro do acervo (com subpastas, prévia e busca). Sem chave, a pasta aparece pela página do Google."
+      },
+      "manual": {
+        "nome": "Manual",
+        "botao": "Abrir o manual",
+        "dica": "Como usar o acervo e todas as configurações, com imagens."
       }
     },
     "Favoritos": "Favoritos",
@@ -257,6 +262,10 @@
         "Rede": "Sem conexão com o Google.",
         "Outro": "O Google recusou o pedido."
       }
+    },
+    "Manual": {
+      "Titulo": "Manual do Nean Acervo",
+      "Abrir": "Manual"
     }
   }
 }

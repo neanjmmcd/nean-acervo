@@ -1,0 +1,375 @@
+<div class="nam-manual">
+{{#if pt}}
+  <h1><i class="fa-solid fa-photo-film"></i> Nean Acervo</h1>
+  <p>Abre o seu acervo de imagens, sons, vídeos, PDFs e textos (do computador, do servidor do Foundry ou do Google Drive)
+    e manda para a mesa <b>já reduzido</b>, para os jogadores carregarem rápido. O acervo grande fica onde está: só o que
+    você envia vai para o servidor.</p>
+
+  <nav class="nam-indice">
+    <a data-ir="abrir">1. Abrir</a> · <a data-ir="abas">2. Abas</a> · <a data-ir="navegar">3. Navegar</a> ·
+    <a data-ir="previa">4. Prévia</a> · <a data-ir="enviar">5. Enviar</a> · <a data-ir="arrastar">6. Arrastar e colar</a> ·
+    <a data-ir="drive">7. Google Drive</a> · <a data-ir="https">8. Pasta do computador e https</a> ·
+    <a data-ir="config">9. Configurações</a> · <a data-ir="arquivos">10. Arquivos e privacidade</a> ·
+    <a data-ir="problemas">11. Problemas comuns</a>
+  </nav>
+
+  <h2 id="nam-abrir">1. Abrir</h2>
+  <figure class="nam-pequena"><img src="{{img}}/01-botoes-abrir.webp" alt=""><figcaption>Botão nos controles da cena e no topo da aba Diários.</figcaption></figure>
+  <ul>
+    <li>Botão com ícone de <b>foto e filme</b> nos controles da cena (grupo dos tokens);</li>
+    <li>botão <b>Nean Acervo</b> no topo da aba <b>Diários</b>;</li>
+    <li><i>Configurações → Configurar Módulos → Nean Acervo → Abrir o Nean Acervo</i>;</li>
+    <li>atalho de teclado: defina em <i>Configurar Controles</i>.</li>
+  </ul>
+  <p>Por padrão só o mestre abre a janela. Os jogadores só recebem o que o mestre envia.</p>
+
+  <h2 id="nam-abas">2. Abas</h2>
+  <figure><img src="{{img}}/02-janela.webp" alt=""><figcaption>A janela: abas em cima, lista à esquerda, prévia à direita, ações embaixo.</figcaption></figure>
+  <p>Cada aba é uma fonte de arquivos. Clique em <b>+</b> para adicionar:</p>
+  <figure class="nam-pequena"><img src="{{img}}/03-nova-aba.webp" alt=""><figcaption>Adicionar pasta.</figcaption></figure>
+  <ul>
+    <li><b>Pasta do computador</b>: qualquer pasta do seu PC. O navegador lembra a pasta; ao reabrir o Foundry, ele pede
+      um clique em <b>Permitir acesso</b>. Arrastar uma pasta do Windows Explorer para a janela também cria a aba.</li>
+    <li><b>Pasta do servidor do Foundry</b>: qualquer pasta dentro de <code>Data</code>.</li>
+    <li><b>Google Drive ou links</b>: uma pasta do Drive (veja o item 7) ou links soltos.</li>
+    <li><b>Colados</b>: aparece sozinha quando você cola (Ctrl+V) ou arrasta arquivos para a janela. Vale só nesta sessão.</li>
+  </ul>
+  <figure class="nam-pequena"><img src="{{img}}/04-config-aba.webp" alt=""><figcaption>Configurar a aba: nome, cor e ícone.</figcaption></figure>
+  <ul>
+    <li><b>Duplo clique ou botão direito</b> na aba: nome, <b>cor</b>, <b>ícone</b> e, no Drive, o link da pasta.</li>
+    <li><b>Arraste a aba</b> para o lado de outra para mudar a ordem.</li>
+    <li>O <b>×</b> fecha a aba. Nenhum arquivo é apagado.</li>
+    <li>As duas primeiras abas são fixas: <i class="fa-solid fa-star"></i> <b>Favoritos</b> (os arquivos marcados com a
+      estrela, de todas as abas) e <i class="fa-solid fa-clock-rotate-left"></i> <b>Enviados recentemente</b> (os últimos
+      300 envios: já estão no servidor e saem na hora, mesmo sem a pasta original).</li>
+  </ul>
+
+  <h2 id="nam-navegar">3. Navegar</h2>
+  <figure><img src="{{img}}/05-busca.webp" alt=""><figcaption>Busca nas subpastas e vista em lista.</figcaption></figure>
+  <ul>
+    <li><b>Migalhas</b> no alto: clique numa parte do caminho para voltar; a seta sobe uma pasta.</li>
+    <li><b>Busca</b> pelo nome; marque <b>subpastas</b> para procurar também dentro delas (a partir da pasta aberta).</li>
+    <li><b>Filtro</b> por tipo (imagens, áudio, vídeos, PDF, textos) e <b>ordem</b> por nome, data, tamanho ou tipo; a seta inverte.</li>
+    <li><b>Vistas</b>: miniaturas grandes, miniaturas ou lista com detalhes.</li>
+    <li>As miniaturas ficam guardadas no seu computador: da segunda vez, a pasta abre rápido. Pastas enormes vão sendo
+      desenhadas conforme você rola.</li>
+  </ul>
+  <table class="nam-tabela">
+    <tr><th>Atalho</th><th>O que faz</th></tr>
+    <tr><td>Clique</td><td>seleciona</td></tr>
+    <tr><td>Ctrl + clique / Shift + clique</td><td>seleciona vários / um intervalo</td></tr>
+    <tr><td>Ctrl + A</td><td>seleciona todos os arquivos da pasta</td></tr>
+    <tr><td>Duplo clique</td><td>abre a pasta; na imagem, abre grande; no som, toca ou pausa</td></tr>
+    <tr><td>Enter / Backspace</td><td>abre a pasta selecionada / sobe uma pasta</td></tr>
+    <tr><td>Delete</td><td>tira dos Favoritos, Recentes ou Links (nunca apaga o arquivo)</td></tr>
+  </table>
+
+  <h2 id="nam-previa">4. Prévia</h2>
+  <figure class="nam-pequena"><img src="{{img}}/06-previa.webp" alt=""><figcaption>Prévia com as dimensões e como o arquivo vai ser enviado.</figcaption></figure>
+  <ul>
+    <li><b>Imagem</b>: com as dimensões e <b>Vai como</b> (o tamanho final na qualidade escolhida). Duplo clique abre grande.</li>
+    <li><b>Áudio e vídeo</b>: com player. No áudio, <b>Vai como</b> mostra se ele vai ser convertido.</li>
+    <li><b>PDF e texto</b>: aparecem na própria prévia.</li>
+    <li><b>Favoritar</b>: a estrela coloca o arquivo na aba Favoritos.</li>
+  </ul>
+
+  <h2 id="nam-enviar">5. Enviar para a mesa</h2>
+  <figure><img src="{{img}}/07-chat.webp" alt=""><figcaption>Imagem no chat: clique para abrir grande.</figcaption></figure>
+  <p>Embaixo da janela:</p>
+  <ul>
+    <li><b>Qualidade</b>: <i>Leve</i> (lado maior até 1280 px), <i>Boa</i> (até 2560 px) ou <i>Original</i>. As imagens
+      viram WebP: uma imagem 4K de 15 MB fica com cerca de 300 KB na Leve. GIF animado e SVG vão como estão.
+      Sons <b>WAV e FLAC viram OGG</b> (96 kbps na Leve, 160 kbps na Boa), com cerca de 10% do tamanho; MP3, OGG e M4A vão como estão.</li>
+    <li><b>Para</b>: <i>Todos</i>, <i>Só o mestre</i> ou <i>Escolher jogadores…</i></li>
+  </ul>
+  <figure class="nam-pequena"><img src="{{img}}/08-escolher.webp" alt=""><figcaption>Escolher para quem enviar.</figcaption></figure>
+  <table class="nam-tabela">
+    <tr><th>Botão</th><th>O que faz</th></tr>
+    <tr><td><i class="fa-solid fa-comment"></i> Chat</td><td>posta no chat. Imagens abrem grandes ao clicar; som e vídeo vêm com player; PDF e texto como link. Até 12 por mensagem.</td></tr>
+    <tr><td><i class="fa-solid fa-eye"></i> Mostrar</td><td>abre a imagem ou o vídeo na tela dos jogadores.</td></tr>
+    <tr><td><i class="fa-solid fa-book-open"></i> Diário</td><td>cada arquivo vira uma página (imagem, vídeo, PDF ou texto), num diário novo ou num que já existe. Os novos ficam na pasta <i>Nean Acervo</i>.</td></tr>
+    <tr><td><i class="fa-solid fa-play"></i> Tocar</td><td>toca o som para todos pela playlist <i>Nean Acervo</i>; pare pela barra de playlists.</td></tr>
+    <tr><td><i class="fa-solid fa-music"></i> Playlist</td><td>adiciona os sons a uma playlist (nova ou existente).</td></tr>
+  </table>
+  <p>O mesmo arquivo na mesma qualidade não é enviado duas vezes. Por padrão o <b>nome do arquivo não aparece</b> para os
+    jogadores, para não entregar spoilers.</p>
+
+  <h2 id="nam-arrastar">6. Arrastar e colar</h2>
+  <figure class="nam-pequena"><img src="{{img}}/09-cena.webp" alt=""><figcaption>Arrastar para a cena.</figcaption></figure>
+  <ul>
+    <li>Da lista para a <b>cena</b>: imagem ou vídeo vira <b>tile</b>; som vira <b>som ambiente</b>. Shift solta fora da grade; Alt cria escondido.</li>
+    <li>Da lista para uma <b>ficha</b> de ator ou item: a imagem vira o <b>retrato</b>.</li>
+    <li>Da lista para a <b>caixa do chat</b>: posta como pelo botão Chat.</li>
+    <li><b>Colar (Ctrl+V) ou arrastar uma imagem na caixa do chat</b>, de qualquer lugar: ela é reduzida, enviada e postada,
+      sem abrir a janela. Links de imagem, som ou vídeo (por exemplo do Drive) também.</li>
+    <li>Colar ou arrastar arquivos <b>na janela</b>: vão para a aba <i>Colados</i>.</li>
+  </ul>
+
+  <h2 id="nam-drive">7. Google Drive</h2>
+  <figure><img src="{{img}}/10-drive.webp" alt=""><figcaption>Pasta do Drive com a chave: lista igual à do computador.</figcaption></figure>
+  <p><b>+ → Google Drive ou links</b> e cole o link da pasta. Ela precisa estar compartilhada como <i>qualquer pessoa com o
+    link</i>. Pastas antigas (o ID começa com <code>0B</code>) precisam do link inteiro, com <code>resourcekey</code>.</p>
+  <table class="nam-tabela">
+    <tr><th></th><th>Com chave do Google (recomendado)</th><th>Sem chave</th></tr>
+    <tr><td>Lista</td><td>na própria janela, como uma pasta do computador</td><td>a página do Google aparece embutida</td></tr>
+    <tr><td>Selecionar, prévia, favoritar</td><td>todos os arquivos</td><td>só os que você arrastar para <i>Meus links</i></td></tr>
+    <tr><td>Subpastas, busca, filtro</td><td>sim</td><td>não</td></tr>
+  </table>
+  <h3>Criar a chave (grátis, uma vez)</h3>
+  <figure class="nam-pequena"><img src="{{img}}/11-config-drive.webp" alt=""><figcaption>Configurar o Google Drive (só o mestre).</figcaption></figure>
+  <ol>
+    <li>Abra <b>console.cloud.google.com</b>, entre com uma conta do Google e crie um projeto (qualquer nome).</li>
+    <li><b>APIs e serviços → Biblioteca</b> → <b>Google Drive API</b> → <b>Ativar</b>.</li>
+    <li><b>APIs e serviços → Credenciais</b> → <b>Criar credenciais → Chave de API</b>.</li>
+    <li>Na chave: <b>Restrições de API → Restringir chave</b> → só a <b>Google Drive API</b>. Salve.</li>
+    <li>No Foundry: <i>Configurar Módulos → Nean Acervo → Configurar o Google Drive</i>. Cole a chave (começa com
+      <code>AIza</code>), <b>Testar</b> (pode colar uma pasta para testar com ela) e <b>Salvar</b>.</li>
+  </ol>
+  <p class="nam-nota">A chave só lê pastas compartilhadas como <i>qualquer pessoa com o link</i> e não dá acesso à sua conta.
+    Ela fica <b>só no navegador do mestre</b>; outro mestre da mesa cola a chave no navegador dele. Se o Google recusar a
+    chave, a aba explica o motivo e oferece <b>Ver pela página do Google</b>.</p>
+  <h3>Sem chave</h3>
+  <figure class="nam-pequena"><img src="{{img}}/12-drive-sem-chave.webp" alt=""><figcaption>Sem chave: a página do Google embutida.</figcaption></figure>
+  <p>Em <b>Pasta do Drive</b> aparece a página do próprio Google: <b>não clique</b> (abre o navegador), <b>arraste</b>.
+    Arraste um arquivo para a <b>caixa do chat</b> para mandar na hora, ou para <b>Meus links</b> para guardar na lista,
+    onde ele ganha prévia e os botões. A caixa de links da aba também aceita links soltos do Drive, do Dropbox ou de qualquer site.</p>
+
+  <h2 id="nam-https">8. Pasta do computador e https</h2>
+  <p>A pasta do computador que fica lembrada só funciona no <b>programa do Foundry, Chrome ou Edge</b>, e quando o Foundry é
+    aberto por <code>localhost</code> ou <code>https</code>:</p>
+  <table class="nam-tabela">
+    <tr><th>Como o mestre abre o Foundry</th><th>Pasta lembrada</th></tr>
+    <tr><td>Programa do Foundry no próprio PC</td><td>sim</td></tr>
+    <tr><td>Navegador em <code>http://localhost:30000</code></td><td>sim</td></tr>
+    <tr><td>Navegador em <code>http://IP:30000</code> (servidor Linux, outro PC)</td><td><b>não</b>: vale só nesta sessão</td></tr>
+    <tr><td>Navegador em <code>https://seu-endereco</code></td><td>sim</td></tr>
+  </table>
+  <p>Sem https, escolha a pasta de novo a cada sessão (o navegador pode perguntar se quer "enviar" os arquivos: nada é
+    enviado, ele só lista). A conversão de WAV/FLAC também precisa de https ou localhost. Os jogadores não precisam de nada disso.</p>
+
+  <h2 id="nam-config">9. Configurações</h2>
+  <figure><img src="{{img}}/13-configuracoes.webp" alt=""><figcaption>Configurar Módulos → Nean Acervo.</figcaption></figure>
+  <table class="nam-tabela">
+    <tr><th>Configuração</th><th>Padrão</th><th>O que faz</th></tr>
+    <tr><td>Abrir o Nean Acervo</td><td>—</td><td>abre a janela.</td></tr>
+    <tr><td>Configurar o Google Drive <i>(mestre)</i></td><td>sem chave</td><td>chave do Google, guardada só neste navegador (item 7).</td></tr>
+    <tr><td>Limpar miniaturas</td><td>—</td><td>apaga as miniaturas guardadas neste computador; elas são refeitas.</td></tr>
+    <tr><td>Manual</td><td>—</td><td>abre este manual.</td></tr>
+    <tr><td>Colar imagens no chat</td><td>ligado</td><td>colar ou arrastar imagem (ou link de mídia) na caixa do chat reduz, envia e posta.</td></tr>
+    <tr><td>Qualidade das imagens coladas no chat</td><td>Leve</td><td>Leve, Boa ou Original.</td></tr>
+    <tr><td>Mostrar o nome do arquivo</td><td>desligado</td><td>mostra o nome no chat e no título da imagem mostrada.</td></tr>
+    <tr><td>Qualquer imagem do chat abre grande</td><td>ligado</td><td>vale também para imagens que não vieram do acervo.</td></tr>
+    <tr><td>Jogadores podem abrir o acervo</td><td>desligado</td><td>libera a janela para jogadores com a permissão <i>Enviar novos arquivos</i>.</td></tr>
+    <tr><td>Pasta de envio</td><td>vazio</td><td>onde ficam os enviados, dentro de Data. Vazio: <code>worlds/&lt;mundo&gt;/nean-acervo</code>.</td></tr>
+    <tr><td>Mostrar outros arquivos <i>(cada usuário)</i></td><td>desligado</td><td>lista também arquivos que o acervo não sabe abrir.</td></tr>
+  </table>
+  <p>Na janela, o menu do título (<i class="fa-solid fa-ellipsis-vertical"></i>) também abre este manual e, para o mestre,
+    a configuração do Google Drive.</p>
+
+  <h2 id="nam-arquivos">10. Arquivos e privacidade</h2>
+  <ul>
+    <li>Os enviados ficam em <code>worlds/&lt;mundo&gt;/nean-acervo/</code> (imagens, sons, vídeos, documentos), ou na
+      <i>Pasta de envio</i>. O nome leva uma marca do conteúdo, por isso nada se repete.</li>
+    <li>Abas, pastas, miniaturas, favoritos, recentes e a chave do Google ficam <b>só no navegador deste computador</b>.
+      Nada sai dele até você enviar um arquivo para a mesa, e o envio vai só para o servidor do seu Foundry.</li>
+  </ul>
+
+  <h2 id="nam-problemas">11. Problemas comuns</h2>
+  <dl class="nam-faq">
+    <dt>A aba pede "Permitir acesso".</dt><dd>É o navegador protegendo suas pastas: um clique libera nesta sessão.</dd>
+    <dt>"Você não tem permissão para enviar arquivos".</dt><dd><i>Configurações → Permissões de usuário → Enviar novos arquivos</i> para o papel do usuário.</dd>
+    <dt>A pasta do computador some ao fechar o Foundry.</dt><dd>O endereço não tem https (item 8).</dd>
+    <dt>O Drive com chave mostra um erro.</dt><dd>A mensagem diz o motivo: chave incompleta, API não ativada, restrição errada ou pasta não compartilhada. Corrija em <i>Configurar o Google Drive → Testar</i>.</dd>
+    <dt>Um arquivo do Drive foi "como link, sem reduzir".</dt><dd>O Google não deixou baixar (arquivos muito grandes têm um aviso de vírus). Ele funciona, mas os jogadores carregam do Drive.</dd>
+    <dt>Aviso <code>frame-ancestors</code> no console.</dt><dd>Vem da página do Google embutida (modo sem chave). É só um registro e não bloqueia nada.</dd>
+    <dt>Miniatura antiga depois de trocar a imagem.</dt><dd><i>Limpar miniaturas</i> nas configurações.</dd>
+  </dl>
+
+  <p class="nam-credito">Nean Acervo, por NeaN World. Uso livre; venda proibida.</p>
+{{else}}
+  <h1><i class="fa-solid fa-photo-film"></i> Nean Acervo</h1>
+  <p>Opens your library of images, sounds, videos, PDFs and text (from your computer, the Foundry server or Google Drive)
+    and sends it to the table <b>already reduced</b>, so players load it fast. The big library stays where it is: only
+    what you send goes to the server.</p>
+
+  <nav class="nam-indice">
+    <a data-ir="abrir">1. Opening</a> · <a data-ir="abas">2. Tabs</a> · <a data-ir="navegar">3. Browsing</a> ·
+    <a data-ir="previa">4. Preview</a> · <a data-ir="enviar">5. Sending</a> · <a data-ir="arrastar">6. Drag and paste</a> ·
+    <a data-ir="drive">7. Google Drive</a> · <a data-ir="https">8. Computer folders and https</a> ·
+    <a data-ir="config">9. Settings</a> · <a data-ir="arquivos">10. Files and privacy</a> ·
+    <a data-ir="problemas">11. Troubleshooting</a>
+  </nav>
+
+  <h2 id="nam-abrir">1. Opening</h2>
+  <figure class="nam-pequena"><img src="{{img}}/01-botoes-abrir.webp" alt=""><figcaption>Button in the scene controls and at the top of the Journal tab.</figcaption></figure>
+  <ul>
+    <li>The <b>photo and film</b> button in the scene controls (tokens group);</li>
+    <li>the <b>Nean Acervo</b> button at the top of the <b>Journal</b> tab;</li>
+    <li><i>Settings → Configure Modules → Nean Acervo → Open Nean Acervo</i>;</li>
+    <li>a keybinding: set it in <i>Configure Controls</i>.</li>
+  </ul>
+  <p>By default only the GM can open the window. Players only receive what the GM sends.</p>
+
+  <h2 id="nam-abas">2. Tabs</h2>
+  <figure><img src="{{img}}/02-janela.webp" alt=""><figcaption>The window: tabs on top, list on the left, preview on the right, actions below.</figcaption></figure>
+  <p>Each tab is a file source. Click <b>+</b> to add one:</p>
+  <figure class="nam-pequena"><img src="{{img}}/03-nova-aba.webp" alt=""><figcaption>Add folder.</figcaption></figure>
+  <ul>
+    <li><b>Computer folder</b>: any folder on your PC. The browser remembers it; when Foundry reopens it asks for one click on
+      <b>Allow access</b>. Dropping a folder from your file explorer into the window also creates the tab.</li>
+    <li><b>Foundry server folder</b>: any folder inside <code>Data</code>.</li>
+    <li><b>Google Drive or links</b>: a Drive folder (see section 7) or loose links.</li>
+    <li><b>Pasted</b>: shows up when you paste (Ctrl+V) or drop files into the window. This session only.</li>
+  </ul>
+  <figure class="nam-pequena"><img src="{{img}}/04-config-aba.webp" alt=""><figcaption>Tab settings: name, color and icon.</figcaption></figure>
+  <ul>
+    <li><b>Double-click or right-click</b> a tab: name, <b>color</b>, <b>icon</b> and, for Drive, the folder link.</li>
+    <li><b>Drag a tab</b> next to another to reorder.</li>
+    <li>The <b>×</b> closes the tab. No files are deleted.</li>
+    <li>The first two tabs are fixed: <i class="fa-solid fa-star"></i> <b>Favorites</b> (files starred in any tab) and
+      <i class="fa-solid fa-clock-rotate-left"></i> <b>Recently sent</b> (the last 300 uploads: already on the server and
+      ready to send again, even without the original folder).</li>
+  </ul>
+
+  <h2 id="nam-navegar">3. Browsing</h2>
+  <figure><img src="{{img}}/05-busca.webp" alt=""><figcaption>Searching subfolders, list view.</figcaption></figure>
+  <ul>
+    <li><b>Breadcrumbs</b> on top: click a part of the path to go back; the arrow goes up one folder.</li>
+    <li><b>Search</b> by name; tick <b>subfolders</b> to also search inside them (from the open folder).</li>
+    <li><b>Filter</b> by type and <b>sort</b> by name, date, size or type; the arrow reverses the order.</li>
+    <li><b>Views</b>: large thumbnails, thumbnails or detailed list.</li>
+    <li>Thumbnails are stored on your computer: the second time, the folder opens fast. Huge folders are drawn as you scroll.</li>
+  </ul>
+  <table class="nam-tabela">
+    <tr><th>Shortcut</th><th>What it does</th></tr>
+    <tr><td>Click</td><td>selects</td></tr>
+    <tr><td>Ctrl + click / Shift + click</td><td>selects several / a range</td></tr>
+    <tr><td>Ctrl + A</td><td>selects every file in the folder</td></tr>
+    <tr><td>Double-click</td><td>opens the folder; on an image, opens it large; on a sound, plays or pauses</td></tr>
+    <tr><td>Enter / Backspace</td><td>opens the selected folder / goes up one folder</td></tr>
+    <tr><td>Delete</td><td>removes from Favorites, Recent or Links (never deletes the file)</td></tr>
+  </table>
+
+  <h2 id="nam-previa">4. Preview</h2>
+  <figure class="nam-pequena"><img src="{{img}}/06-previa.webp" alt=""><figcaption>Preview with dimensions and how the file will be sent.</figcaption></figure>
+  <ul>
+    <li><b>Image</b>: with dimensions and <b>Sent as</b> (the final size at the chosen quality). Double-click opens it large.</li>
+    <li><b>Audio and video</b>: with a player. For audio, <b>Sent as</b> shows whether it will be converted.</li>
+    <li><b>PDF and text</b>: shown right in the preview.</li>
+    <li><b>Favorite</b>: the star puts the file in the Favorites tab.</li>
+  </ul>
+
+  <h2 id="nam-enviar">5. Sending to the table</h2>
+  <figure><img src="{{img}}/07-chat.webp" alt=""><figcaption>Image in chat: click to open it large.</figcaption></figure>
+  <p>At the bottom of the window:</p>
+  <ul>
+    <li><b>Quality</b>: <i>Light</i> (longest side up to 1280 px), <i>Good</i> (up to 2560 px) or <i>Original</i>. Images
+      become WebP: a 15 MB 4K image ends up around 300 KB on Light. Animated GIF and SVG go as they are.
+      <b>WAV and FLAC sounds become OGG</b> (96 kbps on Light, 160 kbps on Good), about 10% of the size; MP3, OGG and M4A go as they are.</li>
+    <li><b>To</b>: <i>Everyone</i>, <i>GM only</i> or <i>Choose players…</i></li>
+  </ul>
+  <figure class="nam-pequena"><img src="{{img}}/08-escolher.webp" alt=""><figcaption>Choosing who receives it.</figcaption></figure>
+  <table class="nam-tabela">
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td><i class="fa-solid fa-comment"></i> Chat</td><td>posts to chat. Images open large on click; sound and video come with a player; PDF and text as links. Up to 12 per message.</td></tr>
+    <tr><td><i class="fa-solid fa-eye"></i> Show</td><td>opens the image or video on the players' screens.</td></tr>
+    <tr><td><i class="fa-solid fa-book-open"></i> Journal</td><td>each file becomes a page (image, video, PDF or text), in a new or existing journal. New ones go in the <i>Nean Acervo</i> folder.</td></tr>
+    <tr><td><i class="fa-solid fa-play"></i> Play</td><td>plays the sound for everyone through the <i>Nean Acervo</i> playlist; stop it from the playlists sidebar.</td></tr>
+    <tr><td><i class="fa-solid fa-music"></i> Playlist</td><td>adds the sounds to a playlist (new or existing).</td></tr>
+  </table>
+  <p>The same file at the same quality is never uploaded twice. By default the <b>file name is not shown</b> to players, to avoid spoilers.</p>
+
+  <h2 id="nam-arrastar">6. Drag and paste</h2>
+  <figure class="nam-pequena"><img src="{{img}}/09-cena.webp" alt=""><figcaption>Dragging onto the scene.</figcaption></figure>
+  <ul>
+    <li>From the list onto the <b>scene</b>: an image or video becomes a <b>tile</b>; a sound becomes an <b>ambient sound</b>. Shift drops off-grid; Alt creates it hidden.</li>
+    <li>From the list onto an actor or item <b>sheet</b>: the image becomes the <b>portrait</b>.</li>
+    <li>From the list into the <b>chat box</b>: posts like the Chat button.</li>
+    <li><b>Paste (Ctrl+V) or drop an image into the chat box</b>, from anywhere: it is reduced, uploaded and posted without
+      opening the window. Image, sound or video links (e.g. from Drive) too.</li>
+    <li>Paste or drop files <b>into the window</b>: they go to the <i>Pasted</i> tab.</li>
+  </ul>
+
+  <h2 id="nam-drive">7. Google Drive</h2>
+  <figure><img src="{{img}}/10-drive.webp" alt=""><figcaption>Drive folder with the key: listed like a computer folder.</figcaption></figure>
+  <p><b>+ → Google Drive or links</b> and paste the folder link. It must be shared as <i>anyone with the link</i>. Old folders
+    (ID starting with <code>0B</code>) need the full link, with <code>resourcekey</code>.</p>
+  <table class="nam-tabela">
+    <tr><th></th><th>With a Google key (recommended)</th><th>Without a key</th></tr>
+    <tr><td>List</td><td>in the window itself, like a computer folder</td><td>Google's page shown embedded</td></tr>
+    <tr><td>Select, preview, favorite</td><td>every file</td><td>only files you drag into <i>My links</i></td></tr>
+    <tr><td>Subfolders, search, filter</td><td>yes</td><td>no</td></tr>
+  </table>
+  <h3>Creating the key (free, once)</h3>
+  <figure class="nam-pequena"><img src="{{img}}/11-config-drive.webp" alt=""><figcaption>Set up Google Drive (GM only).</figcaption></figure>
+  <ol>
+    <li>Open <b>console.cloud.google.com</b>, sign in with a Google account and create a project (any name).</li>
+    <li><b>APIs &amp; Services → Library</b> → <b>Google Drive API</b> → <b>Enable</b>.</li>
+    <li><b>APIs &amp; Services → Credentials</b> → <b>Create credentials → API key</b>.</li>
+    <li>On the key: <b>API restrictions → Restrict key</b> → only <b>Google Drive API</b>. Save.</li>
+    <li>In Foundry: <i>Configure Modules → Nean Acervo → Set up Google Drive</i>. Paste the key (it starts with
+      <code>AIza</code>), <b>Test</b> (you can paste a folder to test with it) and <b>Save</b>.</li>
+  </ol>
+  <p class="nam-nota">The key only reads folders shared as <i>anyone with the link</i> and gives no access to your account.
+    It stays <b>only in the GM's browser</b>; another GM pastes the key in their own browser. If Google refuses the key,
+    the tab explains why and offers <b>View through Google's page</b>.</p>
+  <h3>Without a key</h3>
+  <figure class="nam-pequena"><img src="{{img}}/12-drive-sem-chave.webp" alt=""><figcaption>Without a key: Google's page embedded.</figcaption></figure>
+  <p>Under <b>Drive folder</b> Google's own page is shown: <b>don't click</b> (it opens the browser), <b>drag</b>. Drag a file
+    into the <b>chat box</b> to send it right away, or onto <b>My links</b> to keep it in the list, where it gets a preview and
+    the buttons. The tab's link box also takes loose Drive, Dropbox or any site's links.</p>
+
+  <h2 id="nam-https">8. Computer folders and https</h2>
+  <p>A remembered computer folder only works in the <b>Foundry app, Chrome or Edge</b>, and when Foundry is opened through
+    <code>localhost</code> or <code>https</code>:</p>
+  <table class="nam-tabela">
+    <tr><th>How the GM opens Foundry</th><th>Remembered folder</th></tr>
+    <tr><td>Foundry app on the same PC</td><td>yes</td></tr>
+    <tr><td>Browser at <code>http://localhost:30000</code></td><td>yes</td></tr>
+    <tr><td>Browser at <code>http://IP:30000</code> (Linux server, other PC)</td><td><b>no</b>: this session only</td></tr>
+    <tr><td>Browser at <code>https://your-address</code></td><td>yes</td></tr>
+  </table>
+  <p>Without https, pick the folder again each session (the browser may ask whether to "upload" the files: nothing is
+    uploaded, it only lists them). WAV/FLAC conversion also needs https or localhost. Players need none of this.</p>
+
+  <h2 id="nam-config">9. Settings</h2>
+  <figure><img src="{{img}}/13-configuracoes.webp" alt=""><figcaption>Configure Modules → Nean Acervo.</figcaption></figure>
+  <table class="nam-tabela">
+    <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+    <tr><td>Open Nean Acervo</td><td>—</td><td>opens the window.</td></tr>
+    <tr><td>Set up Google Drive <i>(GM)</i></td><td>no key</td><td>Google key, stored in this browser only (section 7).</td></tr>
+    <tr><td>Clear thumbnails</td><td>—</td><td>deletes the thumbnails stored on this computer; they are rebuilt.</td></tr>
+    <tr><td>Manual</td><td>—</td><td>opens this manual.</td></tr>
+    <tr><td>Paste images into chat</td><td>on</td><td>pasting or dropping an image (or media link) into the chat box reduces, uploads and posts it.</td></tr>
+    <tr><td>Quality of images pasted into chat</td><td>Light</td><td>Light, Good or Original.</td></tr>
+    <tr><td>Show file name</td><td>off</td><td>shows the name in chat and in the title of shown images.</td></tr>
+    <tr><td>Any chat image opens large</td><td>on</td><td>also for images that didn't come from the library.</td></tr>
+    <tr><td>Players can open the library</td><td>off</td><td>opens the window to players with the <i>Upload New Files</i> permission.</td></tr>
+    <tr><td>Upload folder</td><td>empty</td><td>where uploads go, inside Data. Empty: <code>worlds/&lt;world&gt;/nean-acervo</code>.</td></tr>
+    <tr><td>Show other files <i>(per user)</i></td><td>off</td><td>also lists files the library can't open.</td></tr>
+  </table>
+  <p>In the window, the title bar menu (<i class="fa-solid fa-ellipsis-vertical"></i>) also opens this manual and, for the GM,
+    the Google Drive setup.</p>
+
+  <h2 id="nam-arquivos">10. Files and privacy</h2>
+  <ul>
+    <li>Uploads go to <code>worlds/&lt;world&gt;/nean-acervo/</code> (images, sounds, videos, documents), or the
+      <i>Upload folder</i>. Names carry a content fingerprint, so nothing is duplicated.</li>
+    <li>Tabs, folders, thumbnails, favorites, recents and the Google key stay <b>only in this computer's browser</b>.
+      Nothing leaves it until you send a file to the table, and that goes only to your Foundry server.</li>
+  </ul>
+
+  <h2 id="nam-problemas">11. Troubleshooting</h2>
+  <dl class="nam-faq">
+    <dt>The tab asks to "Allow access".</dt><dd>The browser protects your folders: one click allows it this session.</dd>
+    <dt>"You don't have permission to upload files".</dt><dd><i>Settings → User Permissions → Upload New Files</i> for the user's role.</dd>
+    <dt>The computer folder disappears when Foundry closes.</dt><dd>The address has no https (section 8).</dd>
+    <dt>Drive with a key shows an error.</dt><dd>The message tells why: incomplete key, API not enabled, wrong restriction or folder not shared. Fix it in <i>Set up Google Drive → Test</i>.</dd>
+    <dt>A Drive file went "as a link, not reduced".</dt><dd>Google didn't allow the download (very large files have a virus warning). It works, but players load it from Drive.</dd>
+    <dt><code>frame-ancestors</code> warning in the console.</dt><dd>It comes from Google's embedded page (no-key mode). It's only a report and blocks nothing.</dd>
+    <dt>Old thumbnail after replacing an image.</dt><dd><i>Clear thumbnails</i> in the settings.</dd>
+  </dl>
+
+  <p class="nam-credito">Nean Acervo, by NeaN World. Free to use; not for sale.</p>
+{{/if}}
+</div>

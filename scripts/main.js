@@ -11,6 +11,7 @@ import { criarFonte, registrarRecentes } from "./fontes.js";
 import { analisarLink, descobrirTipo, linksDoEvento, urlDoItem } from "./links.js";
 import { db } from "./db.js";
 import { JanelaDrive } from "./configdrive.js";
+import { ManualAcervo } from "./manual.js";
 import { converterParaOgg } from "./audio.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -18,6 +19,11 @@ const { ApplicationV2 } = foundry.applications.api;
 /** Botão nas configurações do módulo: só abre a janela */
 class AbrirAcervo extends ApplicationV2 {
   render() { JanelaAcervo.abrir(); return this; }
+}
+
+/** Botão nas configurações: manual (todos) */
+class AbrirManual extends ApplicationV2 {
+  render() { ManualAcervo.abrir(); return this; }
 }
 
 /** Botão nas configurações (só o mestre): chave do Google Drive */
@@ -43,6 +49,10 @@ Hooks.once("init", () => {
   game.settings.registerMenu(ID, "abrir", {
     name: "NEAN_ACERVO.Config.abrir.nome", label: "NEAN_ACERVO.Config.abrir.botao", hint: "NEAN_ACERVO.Config.abrir.dica",
     icon: "fa-solid fa-photo-film", type: AbrirAcervo, restricted: false
+  });
+  game.settings.registerMenu(ID, "manual", {
+    name: "NEAN_ACERVO.Config.manual.nome", label: "NEAN_ACERVO.Config.manual.botao", hint: "NEAN_ACERVO.Config.manual.dica",
+    icon: "fa-solid fa-book-open", type: AbrirManual, restricted: false
   });
   game.settings.registerMenu(ID, "drive", {
     name: "NEAN_ACERVO.Config.drive.nome", label: "NEAN_ACERVO.Config.drive.botao", hint: "NEAN_ACERVO.Config.drive.dica",
@@ -283,5 +293,5 @@ document.addEventListener("drop", ev => {
 }, true);
 
 Hooks.once("ready", () => {
-  game.modules.get(ID).api = { abrir: () => JanelaAcervo.abrir(), reduzirImagem, converterParaOgg, enviarArquivo };
+  game.modules.get(ID).api = { abrir: () => JanelaAcervo.abrir(), manual: secao => ManualAcervo.abrir(secao), reduzirImagem, converterParaOgg, enviarArquivo };
 });
