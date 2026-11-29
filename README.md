@@ -6,7 +6,7 @@ Módulo para **Foundry VTT 14** que abre o seu acervo de imagens, sons, vídeos,
 O acervo grande fica onde está. Só o que você envia vai para o servidor, e as imagens vão em WebP no tamanho
 escolhido: uma imagem 4K de 15 MB vira cerca de 300 KB na qualidade *Leve*.
 
-> Em desenvolvimento (v0.2.2). Funciona com qualquer sistema.
+> Em desenvolvimento (v0.2.3). Funciona com qualquer sistema.
 
 ## Recursos
 

@@ -604,7 +604,7 @@ export class JanelaAcervo extends ApplicationV2 {
     for (const b of barra.querySelectorAll("[data-modo]")) b.addEventListener("click", () => {
       if (b.dataset.modo === "raiz") { this.subpastaDrive = null; this.modoDrive = true; }
       else this.modoDrive = b.dataset.modo === "drive";
-      this.#desenharLista();
+      this.#abrirPasta("");
     });
     return barra;
   }
@@ -622,6 +622,7 @@ export class JanelaAcervo extends ApplicationV2 {
     this.#status(novos.length ? t("Links.Adicionados", { n: novos.length }) : t("Links.Nenhum"));
     if (!novos.length) return;
     if (this.modoDrive && this.ativa === f) {
+      this.entradas = await f.listar();
       const botao = this.element.querySelector('.na-links-modos [data-modo="itens"]');
       if (botao) botao.innerHTML = `<i class="fa-solid fa-list"></i> ${t("Links.Meus", { n: f.itens.length })}`;
       botao?.classList.add("na-piscar");

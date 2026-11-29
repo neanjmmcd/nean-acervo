@@ -149,7 +149,8 @@
       "SemReducao": "{n} file(s) could not be downloaded and were sent as links, not reduced.",
       "SoltarCena": "You can drop images, videos and sounds on the scene.",
       "SoltarFicha": "Only images can be dropped on a sheet (they become the portrait).",
-      "MuitosLinksChat": "{n} links pasted into chat at once. To bring a whole folder, paste it into the Nean Acervo window (Drive tab)."
+      "MuitosLinksChat": "{n} links pasted into chat at once. To bring a whole folder, paste it into the Nean Acervo window (Drive tab).",
+      "NadaReconhecido": "Nean Acervo: no image, video or sound recognized in what was dropped."
     },
     "Erro": {
       "Geral": "Nean Acervo: {msg}",
@@ -210,7 +211,7 @@
       "VoltarRaiz": "Back to the main folder",
       "Placeholder": "Paste Drive, Dropbox or direct links (several separated by spaces) and press Enter",
       "Adicionar": "Add links",
-      "DicaDrive": "This is Google's own page: don't click (it opens the browser), drag. Drag files to \"My links\" (several in a row) or straight into the chat box. To bring the whole folder: click an empty spot in it, Ctrl+A, Ctrl+C and paste (Ctrl+V) here in the window.",
+      "DicaDrive": "Google's own page: don't click (it opens the browser). Drag a file from here into the chat box to send it right away, or onto the \"My links\" button to keep it in the list.",
       "Lendo": "Reading links…",
       "Adicionados": "{n} link(s) in the list",
       "Nenhum": "No link recognized."

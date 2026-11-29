@@ -196,9 +196,12 @@ Hooks.on("dropItemSheetData", (item, _sheet, data) => {
 });
 
 /** Links de mídia (Drive, imagens, sons) soltos na caixa do chat: baixa, reduz, envia e posta */
-const MIDIA = ["imagem", "video", "audio", "?"];
 function linksDeMidia(dt) {
-  return linksDoEvento(dt).map(l => ({ ...l, item: analisarLink(l.url, l.titulo) })).filter(l => l.item && MIDIA.includes(l.item.tipo));
+  const brutos = linksDoEvento(dt);
+  const links = brutos.map(l => ({ ...l, item: analisarLink(l.url, l.titulo) }))
+    .filter(l => l.item && ["imagem", "video", "audio"].includes(l.item.tipo));
+  if (brutos.length) console.info("Nean Acervo | soltou/colou no chat:", { tipos: [...(dt?.types ?? [])], links: brutos, reconhecidos: links.map(l => `${l.item.tipo}: ${l.item.nome}`) });
+  return links;
 }
 async function postarLinks(links) {
   if (!game.user.can("FILES_UPLOAD")) return ui.notifications.warn(t("Erro.SemPermissao"));
@@ -214,6 +217,7 @@ async function postarLinks(links) {
       itens.push({ url: await prepararMidia(fonte, e, q), entrada: e });
     }
     if (itens.length) { await enviarAoChat(itens, { modo: "todos" }); registrarRecentes(itens); }
+    else ui.notifications.warn(t("Aviso.NadaReconhecido"));
   } catch (err) {
     console.error("Nean Acervo |", err);
     ui.notifications.error(t("Erro.Geral", { msg: err.message }));
