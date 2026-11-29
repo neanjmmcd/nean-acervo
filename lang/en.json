@@ -14,13 +14,29 @@
       "Servidor": "Foundry server folder",
       "SemAcessoDireto": "This address has no https (or the browser doesn't allow it), so direct folder access is blocked: the computer folder only lasts until Foundry is closed. See the README for how to enable https.",
       "Pasta": "Folder",
-      "DicaPasta": "Computer folder. Double-click to rename.",
-      "DicaTemporaria": "Computer folder, this session only. Double-click to rename.",
-      "DicaServidor": "Foundry server: {raiz}. Double-click to rename.",
+      "DicaPasta": "Computer folder.",
+      "DicaTemporaria": "Computer folder, this session only.",
+      "DicaServidor": "Foundry server: {raiz}.",
       "DicaColados": "Images and files pasted or dropped into the window (this session only).",
       "Fechar": "Close tab",
       "FecharPergunta": "Close the <b>{nome}</b> tab? No files are deleted.",
-      "Renomear": "Rename tab"
+      "Renomear": "Rename tab",
+      "DicaConfig": "Double-click or right-click: settings. Drag to reorder.",
+      "DicaFavoritos": "Favorites: files marked with the star, from every tab.",
+      "DicaRecentes": "Recently sent: already on the server, ready to send again.",
+      "DicaDrive": "Google Drive folder and file links.",
+      "DicaLinks": "File links (Google Drive, Dropbox or direct links).",
+      "Configurar": "Tab settings",
+      "Nome": "Name",
+      "Cor": "Color",
+      "SemCor": "no color",
+      "Icone": "Icon",
+      "IconePadrao": "Default icon",
+      "LinkPasta": "Google Drive folder link",
+      "DicaOrdem": "To reorder, drag the tab next to another one.",
+      "Links": "Google Drive or links",
+      "LinksNome": "Links",
+      "DicaLinksNova": "Optional. The folder must be shared as \"anyone with the link\". Without an API key Google does not allow listing the folder: it is shown embedded and you drag (or copy and paste) the files into the list. Loose Drive, Dropbox or direct links also work."
     },
     "Acesso": {
       "Pedir": "The browser needs your permission to read the <b>{nome}</b> folder this session.",
@@ -35,10 +51,34 @@
       "Progresso": "{n} found in {vistos} items…",
       "Fim": "{n} found"
     },
-    "Filtro": { "Titulo": "File type", "todos": "All", "imagem": "Images", "audio": "Audio", "video": "Videos", "pdf": "PDF", "texto": "Text" },
-    "Ordem": { "Titulo": "Sort by", "Inverter": "Reverse order", "nome": "Name", "data": "Date", "tamanho": "Size", "tipo": "Type" },
-    "Vista": { "grande": "Large thumbnails", "grade": "Thumbnails", "lista": "Detailed list" },
-    "Qualidade": { "Titulo": "Quality", "leve": "Light (1280 px)", "boa": "Good (2560 px)", "original": "Original" },
+    "Filtro": {
+      "Titulo": "File type",
+      "todos": "All",
+      "imagem": "Images",
+      "audio": "Audio",
+      "video": "Videos",
+      "pdf": "PDF",
+      "texto": "Text"
+    },
+    "Ordem": {
+      "Titulo": "Sort by",
+      "Inverter": "Reverse order",
+      "nome": "Name",
+      "data": "Date",
+      "tamanho": "Size",
+      "tipo": "Type"
+    },
+    "Vista": {
+      "grande": "Large thumbnails",
+      "grade": "Thumbnails",
+      "lista": "Detailed list"
+    },
+    "Qualidade": {
+      "Titulo": "Quality",
+      "leve": "Light (1280 px)",
+      "boa": "Good (2560 px)",
+      "original": "Original"
+    },
     "Destino": {
       "Titulo": "To",
       "todos": "Everyone",
@@ -47,27 +87,44 @@
       "Escolhidos": "Chosen ({n})",
       "Escolher": "Send to whom"
     },
-    "Acao": { "Chat": "Chat", "Mostrar": "Show", "Diario": "Journal", "Tocar": "Play", "Playlist": "Playlist" },
+    "Acao": {
+      "Chat": "Chat",
+      "Mostrar": "Show",
+      "Diario": "Journal",
+      "Tocar": "Play",
+      "Playlist": "Playlist"
+    },
     "Previa": {
       "Vazia": "Pick a file to preview it.",
       "Dica": "Ctrl or Shift + click selects several. Paste (Ctrl+V) or drop images and folders into this window.",
       "Varios": "{n} files selected",
       "SemPrevia": "No preview for this file type.",
-      "AbrirFora": "Open in another window"
+      "AbrirFora": "Open in another window",
+      "Favoritar": "Favorite",
+      "Desfavoritar": "Remove from favorites"
     },
     "Info": {
-      "Nome": "Name", "Tamanho": "Size", "Data": "Date", "Dimensoes": "Dimensions",
-      "Envio": "Sent as", "EnvioOriginal": "Original, not reduced"
+      "Nome": "Name",
+      "Tamanho": "Size",
+      "Data": "Date",
+      "Dimensoes": "Dimensions",
+      "Envio": "Sent as",
+      "EnvioOriginal": "Original, not reduced",
+      "Origem": "Source"
     },
     "Vazio": {
       "SemAbas": "No folders yet. Add a folder from your computer or from the server.",
       "Pasta": "Nothing to show in this folder.",
       "Busca": "Nothing found.",
-      "Colados": "Paste (Ctrl+V) or drop files into this window."
+      "Colados": "Paste (Ctrl+V) or drop files into this window.",
+      "Links": "Paste or drop links here. With a Drive folder, use \"Drive folder\" to see the files.",
+      "Favoritos": "Mark files with the star in the preview to see them here.",
+      "Recentes": "Whatever you send to the table shows up here."
     },
     "Status": {
       "Preparando": "Preparing {i} of {n}…",
-      "EnviandoChat": "Sending {n} image(s) to chat…"
+      "EnviandoChat": "Sending {n} image(s) to chat…",
+      "Convertendo": "Converting audio {i} of {n} to OGG…"
     },
     "Diario": {
       "Titulo": "Create journal",
@@ -87,28 +144,71 @@
     },
     "Aviso": {
       "SemJogadores": "There are no other users in this world.",
-      "NinguemEscolhido": "No one chosen to receive it."
+      "NinguemEscolhido": "No one chosen to receive it.",
+      "LinkPastaInvalido": "That doesn't look like a Google Drive folder link.",
+      "SemReducao": "{n} file(s) could not be downloaded and were sent as links, not reduced.",
+      "SoltarCena": "You can drop images, videos and sounds on the scene.",
+      "SoltarFicha": "Only images can be dropped on a sheet (they become the portrait)."
     },
     "Erro": {
       "Geral": "Nean Acervo: {msg}",
       "Envio": "the server did not accept the file.",
       "SemPermissao": "You don't have permission to upload files (Settings → User Permissions → Upload New Files).",
       "Listar": "Could not open the folder: {msg}",
-      "ArquivoSumiu": "the file is no longer available."
+      "ArquivoSumiu": "the file is no longer available.",
+      "SemDownload": "the site doesn't allow downloading this file from the browser.",
+      "FonteFechada": "the source tab ({nome}) was closed.",
+      "FonteSemAcesso": "open the {nome} tab and allow folder access."
     },
     "Config": {
-      "abrir": { "nome": "Library", "botao": "Open Nean Acervo", "dica": "Also from the button in the scene controls (tokens) and at the top of the Journal tab." },
+      "abrir": {
+        "nome": "Library",
+        "botao": "Open Nean Acervo",
+        "dica": "Also from the button in the scene controls (tokens) and at the top of the Journal tab."
+      },
       "limparMiniaturas": {
-        "nome": "Thumbnails", "botao": "Clear thumbnails",
+        "nome": "Thumbnails",
+        "botao": "Clear thumbnails",
         "dica": "Deletes the thumbnails stored on this computer (they are rebuilt when you open the folders).",
         "Pronto": "Thumbnails cleared."
       },
-      "colarNoChat": { "nome": "Paste images into chat", "dica": "Pasting (Ctrl+V) or dropping an image into the chat box reduces, uploads and posts it. Requires the upload files permission." },
-      "qualidadeChat": { "nome": "Quality of images pasted into chat", "dica": "Light: longest side up to 1280 px. Good: up to 2560 px. Original: not reduced." },
-      "mostrarNome": { "nome": "Show file name", "dica": "Shows the file name in chat and in the title of shown images. Off avoids spoilers through file names." },
-      "jogadores": { "nome": "Players can open the library", "dica": "Players with the upload files permission can also open the library window." },
-      "pastaEnvio": { "nome": "Upload folder", "dica": "Where uploaded files go, inside Data. Empty: worlds/<world>/nean-acervo." },
-      "mostrarOutros": { "nome": "Show other files", "dica": "Also lists files the library can't open (just for you)." }
+      "colarNoChat": {
+        "nome": "Paste images into chat",
+        "dica": "Pasting (Ctrl+V) or dropping an image into the chat box reduces, uploads and posts it. Requires the upload files permission."
+      },
+      "qualidadeChat": {
+        "nome": "Quality of images pasted into chat",
+        "dica": "Light: longest side up to 1280 px. Good: up to 2560 px. Original: not reduced."
+      },
+      "mostrarNome": {
+        "nome": "Show file name",
+        "dica": "Shows the file name in chat and in the title of shown images. Off avoids spoilers through file names."
+      },
+      "jogadores": {
+        "nome": "Players can open the library",
+        "dica": "Players with the upload files permission can also open the library window."
+      },
+      "pastaEnvio": {
+        "nome": "Upload folder",
+        "dica": "Where uploaded files go, inside Data. Empty: worlds/<world>/nean-acervo."
+      },
+      "mostrarOutros": {
+        "nome": "Show other files",
+        "dica": "Also lists files the library can't open (just for you)."
+      }
+    },
+    "Favoritos": "Favorites",
+    "Recentes": "Recently sent",
+    "Links": {
+      "Meus": "My links ({n})",
+      "Pasta": "Drive folder",
+      "VoltarRaiz": "Back to the main folder",
+      "Placeholder": "Paste Drive, Dropbox or direct links (several separated by spaces) and press Enter",
+      "Adicionar": "Add links",
+      "DicaDrive": "Drag files from the folder below into this window, or select (Ctrl+A), copy (Ctrl+C) and paste here. They go into \"My links\" with their names.",
+      "Lendo": "Reading links…",
+      "Adicionados": "{n} link(s) in the list",
+      "Nenhum": "No link recognized."
     }
   }
 }

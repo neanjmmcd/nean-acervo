@@ -6,8 +6,10 @@
 import { ID, podeUsar, t } from "./constantes.js";
 import { JanelaAcervo } from "./janela.js";
 import { abrirImagem, enviarAoChat } from "./acoes.js";
-import { enviarArquivo, reduzirImagem } from "./midia.js";
+import { arrasto, enviarArquivo, prepararMidia, reduzirImagem } from "./midia.js";
+import { registrarRecentes } from "./fontes.js";
 import { db } from "./db.js";
+import { converterParaOgg } from "./audio.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 
@@ -118,6 +120,7 @@ async function postarImagens(files) {
       itens.push({ url, entrada: { nome: original.name, tipo: "imagem" } });
     }
     await enviarAoChat(itens, { modo: "todos" });
+    registrarRecentes(itens);
   } catch (err) {
     console.error("Nean Acervo |", err);
     ui.notifications.error(t("Erro.Geral", { msg: err.message }));
@@ -125,6 +128,65 @@ async function postarImagens(files) {
     if (aviso) ui.notifications.remove(aviso);
   }
 }
+
+/* ---------- arrastar da janela do acervo ---------- */
+
+/** Prepara o arquivo arrastado (reduz/converte/envia) e devolve { url, entrada } ou null */
+async function prepararArrastado() {
+  const a = arrasto.atual;
+  if (!a) return null;
+  a.emUso = true;
+  const aviso = ui.notifications.info(t("Status.Preparando", { i: 1, n: 1 }), { permanent: true });
+  try {
+    const url = await prepararMidia(a.fonte, a.entrada, a.qualidade);
+    const pronto = { url, entrada: a.entrada };
+    if (a.fonte.tipo !== "recentes") registrarRecentes([pronto]);
+    return pronto;
+  } catch (err) {
+    console.error("Nean Acervo |", err);
+    ui.notifications.error(t("Erro.Geral", { msg: err.message }));
+    return null;
+  } finally {
+    ui.notifications.remove(aviso);
+    if (arrasto.atual === a) arrasto.atual = null;
+  }
+}
+
+/* Na cena: imagem ou vídeo vira tile; som vira som ambiente */
+Hooks.on("dropCanvasData", (canvas, data, event) => {
+  if (data?.type !== "NeanAcervo") return;
+  (async () => {
+    const pronto = await prepararArrastado();
+    if (!pronto) return;
+    const { url, entrada } = pronto;
+    if (entrada.tipo === "imagem" || entrada.tipo === "video") {
+      return canvas.tiles._onDropData(event, { type: "Tile", texture: { src: url }, x: data.x, y: data.y });
+    }
+    if (entrada.tipo === "audio") {
+      const cls = foundry.utils.getDocumentClass("AmbientSound");
+      return cls.create({ path: url, x: data.x, y: data.y, radius: (canvas.dimensions.distance ?? 5) * 6, volume: 0.8 }, { parent: canvas.scene });
+    }
+    ui.notifications.warn(t("Aviso.SoltarCena"));
+  })();
+  return false;
+});
+
+/* Na ficha de ator ou de item: a imagem vira o retrato */
+async function trocarImagem(doc) {
+  if (arrasto.atual?.entrada?.tipo !== "imagem") { ui.notifications.warn(t("Aviso.SoltarFicha")); return; }
+  const pronto = await prepararArrastado();
+  if (pronto) await doc.update({ img: pronto.url });
+}
+Hooks.on("dropActorSheetData", (actor, _sheet, data) => {
+  if (data?.type !== "NeanAcervo") return;
+  trocarImagem(actor);
+  return false;
+});
+Hooks.on("dropItemSheetData", (item, _sheet, data) => {
+  if (data?.type !== "NeanAcervo") return;
+  trocarImagem(item);
+  return false;
+});
 
 const imagensDe = lista => [...(lista ?? [])].filter(f => f.type?.startsWith("image/"));
 const naCaixaDoChat = alvo => alvo?.closest?.("#chat-message, .chat-form");
@@ -139,7 +201,15 @@ document.addEventListener("paste", ev => {
 }, true);
 
 document.addEventListener("drop", ev => {
-  if (!game.ready || !naCaixaDoChat(ev.target) || !game.settings.get(ID, "colarNoChat")) return;
+  if (!game.ready || !naCaixaDoChat(ev.target)) return;
+  // Arrastado da janela do acervo: vai para o chat como pelo botão
+  if (arrasto.atual) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    prepararArrastado().then(pronto => pronto && enviarAoChat([pronto], { modo: "todos" }));
+    return;
+  }
+  if (!game.settings.get(ID, "colarNoChat")) return;
   const files = imagensDe(ev.dataTransfer?.files);
   if (!files.length) return;
   ev.preventDefault();
@@ -148,5 +218,5 @@ document.addEventListener("drop", ev => {
 }, true);
 
 Hooks.once("ready", () => {
-  game.modules.get(ID).api = { abrir: () => JanelaAcervo.abrir(), reduzirImagem, enviarArquivo };
+  game.modules.get(ID).api = { abrir: () => JanelaAcervo.abrir(), reduzirImagem, converterParaOgg, enviarArquivo };
 });

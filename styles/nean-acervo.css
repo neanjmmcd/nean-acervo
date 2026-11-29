@@ -127,3 +127,36 @@
 .nean-acervo-video { display: block; max-width: 100%; border-radius: 4px; }
 .nean-acervo-som audio { width: 100%; }
 .nean-acervo-arquivo { display: block; overflow-wrap: anywhere; }
+
+/* v0.2: abas coloridas e fixas */
+.nean-acervo .na-aba.na-colorida { border-top: 3px solid var(--na-cor-aba); background: color-mix(in srgb, var(--na-cor-aba) 14%, transparent); }
+.nean-acervo .na-aba.na-colorida i:first-child { color: var(--na-cor-aba); }
+.nean-acervo .na-aba.na-colorida.ativa { background: color-mix(in srgb, var(--na-cor-aba) 30%, transparent); border-color: var(--na-cor-aba); box-shadow: inset 0 2px 0 var(--na-cor-aba); }
+.nean-acervo .na-aba.na-fixa { padding: 5px 9px; }
+.nean-acervo .na-aba.na-fixa + .na-aba:not(.na-fixa) { margin-left: 8px; }
+.nean-acervo .na-aba[draggable="true"] { cursor: grab; }
+
+/* estrela de favorito */
+.nean-acervo .na-item { position: relative; }
+.nean-acervo .na-estrela { position: absolute; top: 4px; right: 4px; z-index: 1; color: #f5c518; text-shadow: 0 0 3px rgba(0, 0, 0, 0.8); font-size: 0.85em; }
+.nean-acervo .na-vista-lista .na-estrela { position: static; order: 3; }
+.nean-acervo .na-favoritar { width: auto; align-self: flex-start; padding: 3px 12px; }
+.nean-acervo .na-favoritar.ativo i { color: #f5c518; }
+
+/* aba de links e pasta do Drive embutida */
+.nean-acervo .na-links-barra { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.nean-acervo .na-links-modos { display: flex; gap: 4px; }
+.nean-acervo .na-links-modos button { width: auto; padding: 3px 10px; }
+.nean-acervo .na-links-modos button.ativo { border-color: var(--na-destaque); color: var(--na-destaque); background: var(--na-fundo-forte); }
+.nean-acervo .na-links-entrada { display: flex; gap: 4px; }
+.nean-acervo .na-links-campo { flex: 1; height: 28px; }
+.nean-acervo .na-lista.na-modo-drive { display: flex; flex-direction: column; }
+.nean-acervo .na-drive { flex: 1 1 auto; width: 100%; min-height: 320px; border: 1px solid var(--na-borda); border-radius: 6px; background: #fff; }
+
+/* configuração da aba: escolha de ícone */
+.nean-acervo-icones { display: flex; flex-wrap: wrap; gap: 4px; }
+.nean-acervo-icone { display: inline-flex; cursor: pointer; }
+.nean-acervo-icone input { display: none; }
+.nean-acervo-icone i { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 5px; }
+.nean-acervo-icone input:checked + i { border-color: var(--color-warm-2, #ff6400); color: var(--color-warm-2, #ff6400); background: rgba(255, 100, 0, 0.12); }
+.nean-acervo-semcor { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; white-space: nowrap; }

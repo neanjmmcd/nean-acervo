@@ -1,8 +1,12 @@
 /* Janela do acervo: abas de fontes, lista com miniaturas, prévia e ações */
 
 import { ID, ICONES, QUALIDADES, esc, fmtData, fmtTamanho, normalizar, semExt, t } from "./constantes.js";
-import { carregarFontes, criarFonte, fonteColados, guardarFonte, removerFonte, temAcessoDireto } from "./fontes.js";
-import { cancelarMiniaturas, dimensoesReduzidas, miniatura, prepararMidia } from "./midia.js";
+import {
+  alternarFavorito, carregarFontes, criarFonte, ehFavorito, fonteColados, guardarFonte, registrarRecentes, removerFonte, temAcessoDireto
+} from "./fontes.js";
+import { arrasto, cancelarMiniaturas, dimensoesReduzidas, miniatura, prepararMidia } from "./midia.js";
+import { KBPS, vaiConverter } from "./audio.js";
+import { drive, linksDoEvento, pastaDrive } from "./links.js";
 import {
   abrirImagem, adicionarPlaylist, criarDiario, enviarAoChat, escolherJogadores, mostrarParaTodos,
   perguntarDiario, perguntarPlaylist, tocarParaTodos
@@ -10,6 +14,12 @@ import {
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const LOTE = 150;                                   // itens desenhados por vez (o resto conforme rola)
+const ICONES_ABA = [
+  "fa-solid fa-folder", "fa-solid fa-hard-drive", "fa-solid fa-server", "fa-brands fa-google-drive", "fa-solid fa-link",
+  "fa-solid fa-image", "fa-solid fa-map", "fa-solid fa-music", "fa-solid fa-film", "fa-solid fa-book",
+  "fa-solid fa-dragon", "fa-solid fa-skull", "fa-solid fa-dungeon", "fa-solid fa-city", "fa-solid fa-tree",
+  "fa-solid fa-user", "fa-solid fa-users", "fa-solid fa-scroll", "fa-solid fa-gem", "fa-solid fa-ghost"
+];
 const pref = k => game.settings.get(ID, k);
 const setPref = (k, v) => game.settings.set(ID, k, v);
 
@@ -47,9 +57,15 @@ export class JanelaAcervo extends ApplicationV2 {
   #buscaCtrl = null;
   #observador = null;
   #carregado = false;
+  modoDrive = false;              // aba de links com pasta do Drive: mostrando a pasta embutida
 
   async _prepareContext() {
-    if (!this.#carregado) { this.fontes = await carregarFontes(); this.#carregado = true; }
+    if (!this.#carregado) {
+      this.fontes = await carregarFontes();
+      const fav = this.fontes.find(f => f.tipo === "favoritos");
+      if (fav) fav.resolver = id => this.fontes.find(f => f.id === id);
+      this.#carregado = true;
+    }
     return {};
   }
 
@@ -117,7 +133,7 @@ export class JanelaAcervo extends ApplicationV2 {
     this.#desenharDestino();
     if (options.isFirstRender || !this.ativa) {
       const ultima = pref("ultimaAba");
-      await this.#ativar(this.fontes.find(f => f.id === ultima)?.id ?? this.fontes[0]?.id);
+      await this.#ativar(this.fontes.find(f => f.id === ultima)?.id ?? this.fontes.find(f => !f.fixa)?.id ?? this.fontes[0]?.id);
     } else {
       this.#desenharMigalhas();
       this.#desenharLista();
@@ -145,9 +161,31 @@ export class JanelaAcervo extends ApplicationV2 {
   #ligar() {
     const raiz = this.element;
     this.#el(".na-abas").addEventListener("click", ev => this.#cliqueAbas(ev));
-    this.#el(".na-abas").addEventListener("dblclick", ev => {
+    const abas = this.#el(".na-abas");
+    const configAba = ev => {
       const id = ev.target.closest(".na-aba")?.dataset.id;
-      if (id) this.#renomear(id);
+      if (!id || this.fontes.find(f => f.id === id)?.fixa) return;
+      ev.preventDefault();
+      this.#configurarAba(id);
+    };
+    abas.addEventListener("dblclick", configAba);
+    abas.addEventListener("contextmenu", configAba);
+    // Reordenar abas arrastando
+    abas.addEventListener("dragstart", ev => {
+      const aba = ev.target.closest?.(".na-aba[draggable=true]");
+      if (!aba) return;
+      ev.dataTransfer.setData("application/x-nean-acervo-aba", aba.dataset.id);
+      ev.dataTransfer.effectAllowed = "move";
+    });
+    abas.addEventListener("dragover", ev => {
+      if (ev.dataTransfer.types.includes("application/x-nean-acervo-aba")) { ev.preventDefault(); ev.stopPropagation(); }
+    });
+    abas.addEventListener("drop", ev => {
+      const id = ev.dataTransfer.getData("application/x-nean-acervo-aba");
+      if (!id) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.#moverAba(id, ev.target.closest(".na-aba")?.dataset.id, ev);
     });
     this.#el(".na-migalhas").addEventListener("click", ev => {
       const a = ev.target.closest("[data-caminho]");
@@ -180,15 +218,28 @@ export class JanelaAcervo extends ApplicationV2 {
     lista.addEventListener("click", ev => this.#cliqueLista(ev));
     lista.addEventListener("dblclick", ev => this.#duploClique(ev));
     lista.addEventListener("keydown", ev => this.#teclado(ev));
+    // Arrastar da lista para a cena (tile ou som), para a ficha (retrato) ou para a caixa do chat
+    lista.addEventListener("dragstart", ev => {
+      const e = this.#entrada(ev.target.closest?.(".na-item")?.dataset.caminho);
+      if (!e || e.pasta) return ev.preventDefault();
+      arrasto.atual = { fonte: this.ativa, entrada: e, qualidade: pref("qualidade"), janela: this };
+      ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "NeanAcervo", nome: e.nome, tipo: e.tipo }));
+      ev.dataTransfer.effectAllowed = "copy";
+    });
+    lista.addEventListener("dragend", () => setTimeout(() => { if (arrasto.atual?.janela === this && !arrasto.atual.emUso) arrasto.atual = null; }, 0));
 
     // Colar e arrastar para a janela: imagens e arquivos vão para a aba "Colados"; pastas viram abas
     raiz.addEventListener("paste", ev => {
+      if (ev.target.closest("input, textarea")) return;
       const files = [...(ev.clipboardData?.files ?? [])];
-      if (!files.length || ev.target.closest("input, textarea")) return;
-      ev.preventDefault();
-      this.#receberColados(files);
+      if (files.length) { ev.preventDefault(); return this.#receberColados(files); }
+      const links = linksDoEvento(ev.clipboardData);
+      if (links.length) { ev.preventDefault(); this.#receberLinks(links); }
     });
-    raiz.addEventListener("dragover", ev => { if (ev.dataTransfer?.types?.includes("Files")) { ev.preventDefault(); raiz.classList.add("na-soltando"); } });
+    raiz.addEventListener("dragover", ev => {
+      const tipos = ev.dataTransfer?.types ?? [];
+      if (tipos.includes("Files") || (tipos.includes("text/uri-list") && !arrasto.atual)) { ev.preventDefault(); raiz.classList.add("na-soltando"); }
+    });
     raiz.addEventListener("dragleave", ev => { if (!raiz.contains(ev.relatedTarget)) raiz.classList.remove("na-soltando"); });
     raiz.addEventListener("drop", ev => this.#soltar(ev));
   }
@@ -197,18 +248,72 @@ export class JanelaAcervo extends ApplicationV2 {
   #desenharAbas() {
     const nav = this.#el(".na-abas");
     nav.innerHTML = this.fontes.map(f => `
-      <div class="na-aba ${f === this.ativa ? "ativa" : ""}" data-id="${f.id}" data-tooltip="${esc(this.#dicaAba(f))}">
-        <i class="${f.icone}"></i><span>${esc(f.nome)}</span>
-        <button type="button" class="na-fechar" data-fechar="${f.id}"><i class="fa-solid fa-xmark"></i></button>
+      <div class="na-aba ${f === this.ativa ? "ativa" : ""} ${f.fixa ? "na-fixa" : ""} ${f.cor ? "na-colorida" : ""}" data-id="${f.id}"
+        ${f.fixa ? "" : 'draggable="true"'} ${f.cor ? `style="--na-cor-aba:${esc(f.cor)}"` : ""} data-tooltip="${esc(this.#dicaAba(f))}">
+        <i class="${esc(f.icone)}"></i>${f.fixa ? "" : `<span>${esc(f.nome)}</span>
+        <button type="button" class="na-fechar" data-fechar="${f.id}"><i class="fa-solid fa-xmark"></i></button>`}
       </div>`).join("") + `
       <button type="button" class="na-mais" data-tooltip="${t("Aba.Adicionar")}"><i class="fa-solid fa-plus"></i></button>`;
   }
 
   #dicaAba(f) {
-    if (f.tipo === "temporaria") return t("Aba.DicaTemporaria");
-    if (f.tipo === "colados") return t("Aba.DicaColados");
-    if (f.tipo === "servidor") return t("Aba.DicaServidor", { raiz: f.raiz || "Data" });
-    return t("Aba.DicaPasta");
+    const config = f.fixa ? "" : ` ${t("Aba.DicaConfig")}`;
+    if (f.tipo === "favoritos") return t("Aba.DicaFavoritos");
+    if (f.tipo === "recentes") return t("Aba.DicaRecentes");
+    if (f.tipo === "temporaria") return t("Aba.DicaTemporaria") + config;
+    if (f.tipo === "colados") return t("Aba.DicaColados") + config;
+    if (f.tipo === "servidor") return t("Aba.DicaServidor", { raiz: f.raiz || "Data" }) + config;
+    if (f.tipo === "links") return t(f.pasta ? "Aba.DicaDrive" : "Aba.DicaLinks") + config;
+    return t("Aba.DicaPasta") + config;
+  }
+
+  async #configurarAba(id) {
+    const f = this.fontes.find(x => x.id === id);
+    if (!f || f.fixa) return;
+    const icones = ICONES_ABA.map(i => `<label class="nean-acervo-icone" data-tooltip="${i.split(" fa-")[1]}">
+      <input type="radio" name="icone" value="${i}" ${f.icone === i ? "checked" : ""}><i class="${i}"></i></label>`).join("");
+    const r = await DialogV2.input({
+      window: { title: t("Aba.Configurar"), icon: "fa-solid fa-sliders" },
+      content: `<div class="form-group"><label>${t("Aba.Nome")}</label><input type="text" name="nome" value="${esc(f.nome)}"></div>
+        <div class="form-group"><label>${t("Aba.Cor")}</label>
+          <input type="color" name="cor" value="${esc(f.cor || "#ff6400")}">
+          <label class="nean-acervo-semcor"><input type="checkbox" name="semCor" ${f.cor ? "" : "checked"}> ${t("Aba.SemCor")}</label></div>
+        <div class="form-group stacked"><label>${t("Aba.Icone")}</label><div class="nean-acervo-icones">
+          <label class="nean-acervo-icone" data-tooltip="${t("Aba.IconePadrao")}"><input type="radio" name="icone" value="" ${f.iconeEscolhido ? "" : "checked"}><i class="${f.iconePadrao}"></i></label>
+          ${icones}</div></div>
+        ${f.tipo === "links" ? `<div class="form-group"><label>${t("Aba.LinkPasta")}</label><input type="text" name="pastaDrive" value="${esc(f.pasta ? drive.abrirPasta(f.pasta, f.pastaChave) : "")}" placeholder="https://drive.google.com/drive/folders/…"></div>` : ""}
+        <p class="hint">${t("Aba.DicaOrdem")}</p>`,
+      ok: { label: t("Confirmar"), icon: "fa-solid fa-check" }
+    });
+    if (!r) return;
+    if (r.nome?.trim()) f.nome = r.nome.trim();
+    f.cor = r.semCor ? null : r.cor;
+    f.iconeEscolhido = r.icone || null;
+    if (f.tipo === "links" && "pastaDrive" in r) {
+      const p = pastaDrive(r.pastaDrive);
+      if (r.pastaDrive?.trim() && !p) ui.notifications.warn(t("Aviso.LinkPastaInvalido"));
+      else { f.pasta = p?.id ?? null; f.pastaChave = p?.chave ?? null; }
+    }
+    await guardarFonte(f);
+    this.#desenharAbas();
+    this.#desenharMigalhas();
+    if (f === this.ativa && f.tipo === "links") this.#desenharLista();
+  }
+
+  /** Arrastar uma aba para cima de outra: fica antes dela (ou depois, se soltar na metade direita) */
+  async #moverAba(id, alvoId, ev) {
+    if (!alvoId || id === alvoId) return;
+    const moveis = this.fontes.filter(f => !f.fixa);
+    const f = moveis.find(x => x.id === id), alvo = moveis.find(x => x.id === alvoId);
+    if (!f || !alvo) return;
+    const caixa = ev.target.closest(".na-aba").getBoundingClientRect();
+    const depois = ev.clientX > caixa.left + caixa.width / 2;
+    moveis.splice(moveis.indexOf(f), 1);
+    moveis.splice(moveis.indexOf(alvo) + (depois ? 1 : 0), 0, f);
+    moveis.forEach((x, i) => { x.ordem = i + 1; });
+    this.fontes = [...this.fontes.filter(x => x.fixa), ...moveis];
+    for (const x of moveis) await guardarFonte(x);
+    this.#desenharAbas();
   }
 
   async #cliqueAbas(ev) {
@@ -219,8 +324,9 @@ export class JanelaAcervo extends ApplicationV2 {
     if (id && id !== this.ativa?.id) this.#ativar(id);
   }
 
-  async #ativar(id) {
+  async #ativar(id, { manterModo = false } = {}) {
     this.ativa = this.fontes.find(f => f.id === id) ?? null;
+    if (!manterModo) { this.subpastaDrive = null; this.modoDrive = this.ativa?.tipo === "links" && !!this.ativa.pasta && !(this.ativa.itens?.length); }
     if (this.ativa) setPref("ultimaAba", this.ativa.id);
     this.#desenharAbas();
     this.busca = "";
@@ -237,11 +343,30 @@ export class JanelaAcervo extends ApplicationV2 {
       content: `<p>${t("Aba.Pergunta")}</p>${aviso}`,
       buttons: [
         { action: "pc", label: direto ? t("Aba.PC") : t("Aba.PCSessao"), icon: "fa-solid fa-hard-drive", default: true },
-        { action: "servidor", label: t("Aba.Servidor"), icon: "fa-solid fa-server" }
+        { action: "servidor", label: t("Aba.Servidor"), icon: "fa-solid fa-server" },
+        { action: "links", label: t("Aba.Links"), icon: "fa-brands fa-google-drive" }
       ]
     });
     if (escolha === "pc") return direto ? this.#adicionarPasta() : this.#adicionarTemporaria();
     if (escolha === "servidor") return this.#adicionarServidor();
+    if (escolha === "links") return this.#adicionarLinks();
+  }
+
+  async #adicionarLinks() {
+    const r = await DialogV2.input({
+      window: { title: t("Aba.Links"), icon: "fa-brands fa-google-drive" },
+      content: `<div class="form-group"><label>${t("Aba.LinkPasta")}</label>
+          <input type="text" name="link" placeholder="https://drive.google.com/drive/folders/…" autofocus></div>
+        <div class="form-group"><label>${t("Aba.Nome")}</label><input type="text" name="nome" placeholder="Google Drive"></div>
+        <p class="hint">${t("Aba.DicaLinksNova")}</p>`,
+      ok: { label: t("Confirmar"), icon: "fa-solid fa-check" }
+    });
+    if (!r) return;
+    const p = pastaDrive(r.link);
+    if (r.link?.trim() && !p) ui.notifications.warn(t("Aviso.LinkPastaInvalido"));
+    const nome = r.nome?.trim() || (p ? "Google Drive" : t("Aba.LinksNome"));
+    await this.#incluir(criarFonte({ id: foundry.utils.randomID(16), nome, tipo: "links", pasta: p?.id ?? null, pastaChave: p?.chave ?? null, itens: [], ordem: Date.now() }));
+    if (p) { this.modoDrive = true; this.#desenharLista(); }
   }
 
   async #incluir(f) {
@@ -384,7 +509,8 @@ export class JanelaAcervo extends ApplicationV2 {
   }
 
   #ordenar(itens) {
-    const ordem = pref("ordem"), inv = pref("ordemInversa") ? -1 : 1;
+    const fixa = this.ativa?.ordemFixa;
+    const ordem = fixa?.ordem ?? pref("ordem"), inv = (fixa ? fixa.inversa : pref("ordemInversa")) ? -1 : 1;
     const nome = (a, b) => a.nome.localeCompare(b.nome, game.i18n.lang, { numeric: true, sensitivity: "base" });
     const comp = {
       nome,
@@ -412,9 +538,24 @@ export class JanelaAcervo extends ApplicationV2 {
     this.visiveis = this.#ordenar(itens);
     lista.className = `na-lista na-vista-${pref("vista")}`;
     lista.innerHTML = "";
+    if (this.ativa.tipo === "links") {
+      lista.append(this.#barraLinks());
+      const urlPasta = this.modoDrive ? this.ativa.urlPasta(this.subpastaDrive) : null;
+      if (urlPasta) {
+        lista.classList.add("na-modo-drive");
+        const fr = document.createElement("iframe");
+        fr.className = "na-drive";
+        fr.src = urlPasta;
+        lista.append(fr);
+        this.visiveis = [];
+        this.#atualizarBotoes();
+        return;
+      }
+    }
     if (!this.visiveis.length) {
-      lista.innerHTML = `<div class="na-vazio"><i class="fa-regular fa-folder-open"></i><p>${t(emBusca || termo ? "Vazio.Busca" : "Vazio.Pasta")}</p>
-        ${this.ativa.tipo === "colados" ? `<p class="na-dica">${t("Vazio.Colados")}</p>` : ""}</div>`;
+      const dica = { colados: "Vazio.Colados", links: "Vazio.Links", favoritos: "Vazio.Favoritos", recentes: "Vazio.Recentes" }[this.ativa.tipo];
+      lista.insertAdjacentHTML("beforeend", `<div class="na-vazio"><i class="fa-regular fa-folder-open"></i><p>${t(emBusca || termo ? "Vazio.Busca" : "Vazio.Pasta")}</p>
+        ${dica ? `<p class="na-dica">${t(dica)}</p>` : ""}</div>`);
       this.#atualizarBotoes();
       return;
     }
@@ -430,6 +571,65 @@ export class JanelaAcervo extends ApplicationV2 {
     this.#atualizarBotoes();
   }
 
+  /** Barra da aba de links: colar links e alternar entre os links e a pasta do Drive embutida */
+  #barraLinks() {
+    const f = this.ativa;
+    const barra = document.createElement("div");
+    barra.className = "na-links-barra";
+    const n = (f.itens ?? []).length;
+    barra.innerHTML = `
+      ${f.pasta || this.subpastaDrive ? `<div class="na-links-modos">
+        <button type="button" data-modo="itens" class="${this.modoDrive ? "" : "ativo"}"><i class="fa-solid fa-list"></i> ${t("Links.Meus", { n })}</button>
+        <button type="button" data-modo="drive" class="${this.modoDrive ? "ativo" : ""}"><i class="fa-brands fa-google-drive"></i> ${t("Links.Pasta")}</button>
+        ${this.subpastaDrive ? `<button type="button" data-modo="raiz" data-tooltip="${t("Links.VoltarRaiz")}"><i class="fa-solid fa-house"></i></button>` : ""}
+      </div>` : ""}
+      <div class="na-links-entrada">
+        <input type="text" class="na-links-campo" placeholder="${t("Links.Placeholder")}">
+        <button type="button" class="na-icone na-links-add" data-tooltip="${t("Links.Adicionar")}"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      ${this.modoDrive ? `<p class="na-dica">${t("Links.DicaDrive")}</p>` : ""}`;
+    const campo = barra.querySelector(".na-links-campo");
+    const adicionar = () => {
+      const links = campo.value.split(/\s+/).filter(Boolean).map(url => ({ url, titulo: "" }));
+      campo.value = "";
+      if (links.length) this.#receberLinks(links);
+    };
+    barra.querySelector(".na-links-add").addEventListener("click", adicionar);
+    campo.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); adicionar(); } });
+    // Colar uma seleção copiada da pasta do Drive traz os nomes junto (html com os links)
+    campo.addEventListener("paste", ev => {
+      const links = linksDoEvento(ev.clipboardData);
+      if (links.length > 1 || links.some(l => l.titulo)) { ev.preventDefault(); this.#receberLinks(links); }
+    });
+    for (const b of barra.querySelectorAll("[data-modo]")) b.addEventListener("click", () => {
+      if (b.dataset.modo === "raiz") { this.subpastaDrive = null; this.modoDrive = true; }
+      else this.modoDrive = b.dataset.modo === "drive";
+      this.#desenharLista();
+    });
+    return barra;
+  }
+
+  /** Links colados ou arrastados: vão para a aba de links aberta, para a primeira que houver ou para uma nova */
+  async #receberLinks(links) {
+    let f = this.ativa?.tipo === "links" ? this.ativa : this.fontes.find(x => x.tipo === "links");
+    if (!f) {
+      f = criarFonte({ id: foundry.utils.randomID(16), nome: t("Aba.LinksNome"), tipo: "links", itens: [], ordem: Date.now() });
+      await guardarFonte(f);
+      this.fontes.push(f);
+    }
+    this.#status(t("Links.Lendo"));
+    const novos = await f.adicionar(links);
+    this.#status(novos.length ? t("Links.Adicionados", { n: novos.length }) : t("Links.Nenhum"));
+    if (!novos.length) return;
+    this.modoDrive = false;
+    if (this.ativa !== f) await this.#ativar(f.id, { manterModo: true });
+    else await this.#abrirPasta("");
+    this.selecionados = new Set(novos);
+    for (const el of this.element.querySelectorAll(".na-item")) el.classList.toggle("sel", this.selecionados.has(el.dataset.caminho));
+    this.#desenharPrevia();
+    this.#atualizarBotoes();
+  }
+
   #desenharLote(lista, inicio, emBusca) {
     lista.querySelector(".na-mais-itens")?.remove();
     const frag = document.createDocumentFragment();
@@ -439,10 +639,12 @@ export class JanelaAcervo extends ApplicationV2 {
       const d = document.createElement("div");
       d.className = `na-item na-tipo-${e.tipo}${this.selecionados.has(e.caminho) ? " sel" : ""}`;
       d.dataset.caminho = e.caminho;
-      d.title = e.nome;
+      d.title = e.fonteNome ? `${e.nome} (${e.fonteNome})` : e.nome;
+      d.draggable = !e.pasta;
       const onde = emBusca ? `<div class="na-onde">${esc(e.caminho.split("/").slice(0, -1).join(" / ") || "/")}</div>` : "";
       const info = e.pasta ? "" : [fmtTamanho(e.tamanho), fmtData(e.data)].filter(Boolean).join(" · ");
-      d.innerHTML = `<div class="na-mini"><i class="${ICONES[e.tipo] ?? ICONES.outro}"></i></div>
+      const estrela = !e.pasta && ehFavorito(this.ativa, e) ? `<i class="fa-solid fa-star na-estrela"></i>` : "";
+      d.innerHTML = `${estrela}<div class="na-mini"><i class="${ICONES[e.tipo] ?? ICONES.outro}"></i></div>
         <div class="na-texto"><div class="na-nome">${esc(e.nome)}</div>${onde}${info ? `<div class="na-info">${info}</div>` : ""}</div>`;
       frag.append(d);
       if (e.tipo === "imagem") this.#observador.observe(d.querySelector(".na-mini"));
@@ -463,6 +665,11 @@ export class JanelaAcervo extends ApplicationV2 {
     const e = this.#entrada(caminho);
     const fonte = this.ativa;
     if (!e || !fonte) return;
+    // Imagem do Drive: o próprio Google entrega a miniatura pronta (=w320), sem baixar o original
+    if (e.drive && !e.chave) {
+      caixa.innerHTML = `<img src="https://lh3.googleusercontent.com/d/${esc(e.drive)}=w320" alt="" draggable="false" loading="lazy">`;
+      return;
+    }
     const blob = await miniatura(fonte, e).catch(() => null);
     if (!blob || !caixa.isConnected || fonte !== this.ativa) return;
     const url = URL.createObjectURL(blob);
@@ -526,6 +733,7 @@ export class JanelaAcervo extends ApplicationV2 {
   async #duploClique(ev) {
     const e = this.#entrada(ev.target.closest(".na-item")?.dataset.caminho);
     if (!e) return;
+    if (e.pasta && e.pastaDrive) { this.subpastaDrive = { id: e.pastaDrive, chave: e.chave }; this.modoDrive = true; return this.#desenharLista(); }
     if (e.pasta) return this.#abrirPasta(e.caminho, { limparBusca: true });
     const src = this.#el(".na-previa-midia img, .na-previa-midia video")?.getAttribute("src");
     if (["imagem", "video"].includes(e.tipo) && src) abrirImagem(src, e.nome);
@@ -540,6 +748,11 @@ export class JanelaAcervo extends ApplicationV2 {
     } else if (ev.key === "Enter") {
       const [e] = this.#selecionadas();
       if (e?.pasta) { ev.preventDefault(); this.#abrirPasta(e.caminho, { limparBusca: true }); }
+    } else if (ev.key === "Delete") {
+      const sel = this.#selecionadas();
+      if (!sel.length) return;
+      ev.preventDefault();
+      this.#removerItens(sel);
     } else if (ev.key === "a" && (ev.ctrlKey || ev.metaKey)) {
       ev.preventDefault();
       for (const e of this.visiveis) if (!e.pasta) this.selecionados.add(e.caminho);
@@ -547,6 +760,15 @@ export class JanelaAcervo extends ApplicationV2 {
       this.#desenharPrevia();
       this.#atualizarBotoes();
     }
+  }
+
+  /** Delete: tira da aba de links, dos recentes ou dos favoritos (nunca apaga arquivos) */
+  async #removerItens(sel) {
+    const f = this.ativa;
+    if (f.tipo === "favoritos") for (const e of sel) await alternarFavorito(f, e);
+    else if (typeof f.remover === "function") await f.remover(sel.map(e => e.caminho));
+    else return;
+    await this.#abrirPasta(this.caminho);
   }
 
   /* ---------- prévia ---------- */
@@ -573,6 +795,7 @@ export class JanelaAcervo extends ApplicationV2 {
     const fonte = this.ativa;
     p.innerHTML = `<div class="na-previa-vazia"><i class="fa-solid fa-spinner fa-spin"></i></div>`;
     let url = fonte.urlDireta(e), file = null;
+    if (e.drive && ["pdf"].includes(e.tipo)) url = drive.embutir(e.drive, e.chave);
     try {
       if (!url || e.tipo === "texto") {
         file = await fonte.arquivo(e);
@@ -606,9 +829,22 @@ export class JanelaAcervo extends ApplicationV2 {
         ${tamanho ? `<dt>${t("Info.Tamanho")}</dt><dd>${fmtTamanho(tamanho)}</dd>` : ""}
         ${e.data ? `<dt>${t("Info.Data")}</dt><dd>${fmtData(e.data)}</dd>` : ""}
         ${e.tipo === "imagem" ? `<dt>${t("Info.Dimensoes")}</dt><dd class="na-dim">…</dd><dt>${t("Info.Envio")}</dt><dd class="na-envio">…</dd>` : ""}
+        ${e.tipo === "audio" ? `<dt>${t("Info.Envio")}</dt><dd>${this.#envioAudio(e)}</dd>` : ""}
+        ${e.fonteNome ? `<dt>${t("Info.Origem")}</dt><dd>${esc(e.fonteNome)}</dd>` : ""}
+        ${e.drive ? `<dt>${t("Info.Origem")}</dt><dd>Google Drive</dd>` : ""}
       </dl>
+      <button type="button" class="na-favoritar ${ehFavorito(fonte, e) ? "ativo" : ""}">
+        <i class="fa-${ehFavorito(fonte, e) ? "solid" : "regular"} fa-star"></i> ${t(ehFavorito(fonte, e) ? "Previa.Desfavoritar" : "Previa.Favoritar")}</button>
       ${e.tipo === "pdf" ? `<button type="button" class="na-abrir-fora"><i class="fa-solid fa-up-right-from-square"></i> ${t("Previa.AbrirFora")}</button>` : ""}`;
     p.querySelector(".na-abrir-fora")?.addEventListener("click", () => window.open(url, "_blank"));
+    p.querySelector(".na-favoritar").addEventListener("click", async () => {
+      await alternarFavorito(fonte, e);
+      if (fonte.tipo === "favoritos") return this.#abrirPasta("");
+      const el = [...this.element.querySelectorAll(".na-item")].find(x => x.dataset.caminho === e.caminho);
+      el?.querySelector(".na-estrela")?.remove();
+      if (el && ehFavorito(fonte, e)) el.insertAdjacentHTML("afterbegin", `<i class="fa-solid fa-star na-estrela"></i>`);
+      this.#desenharPrevia();
+    });
     const img = p.querySelector(".na-previa-midia img");
     if (img) {
       img.addEventListener("dblclick", () => abrirImagem(url, e.nome));
@@ -659,13 +895,26 @@ export class JanelaAcervo extends ApplicationV2 {
     }
   }
 
+  #envioAudio(e) {
+    const q = pref("qualidade");
+    if (vaiConverter(e.ext, q, e.tamanho ?? 0)) return `OGG Opus ${KBPS[q]} kbps`;
+    return t("Info.EnvioOriginal");
+  }
+
+  /** Prepara (reduz/converte/envia) e guarda nos Recentes. Avisa quando um link teve de ir sem reduzir. */
   async #preparar(itens) {
     const q = pref("qualidade");
     const prontos = [];
+    let semReducao = 0;
     for (const [i, e] of itens.entries()) {
-      this.#status(t("Status.Preparando", { i: i + 1, n: itens.length }));
-      prontos.push({ entrada: e, url: await prepararMidia(this.ativa, e, q) });
+      const pos = { i: i + 1, n: itens.length };
+      this.#status(t("Status.Preparando", pos));
+      const opcoes = { aoStatus: () => this.#status(t("Status.Convertendo", pos)) };
+      prontos.push({ entrada: e, url: await prepararMidia(this.ativa, e, q, opcoes) });
+      if (opcoes.semReducao && (e.tipo === "imagem" || e.tipo === "audio")) semReducao++;
     }
+    if (semReducao) ui.notifications.warn(t("Aviso.SemReducao", { n: semReducao }));
+    if (this.ativa.tipo !== "recentes") registrarRecentes(prontos);
     return prontos;
   }
 
@@ -694,11 +943,10 @@ export class JanelaAcervo extends ApplicationV2 {
           const r = await perguntarDiario(padrao);
           if (!r) break;
           const itens = [];
-          for (const [i, e] of uteis.entries()) {
-            this.#status(t("Status.Preparando", { i: i + 1, n: uteis.length }));
-            if (e.tipo === "texto") itens.push({ entrada: e, texto: await (await fonte.arquivo(e)).text() });
-            else itens.push({ entrada: e, url: await prepararMidia(fonte, e, pref("qualidade")) });
-          }
+          for (const e of uteis.filter(x => x.tipo === "texto")) itens.push({ entrada: e, texto: await (await fonte.arquivo(e)).text() });
+          itens.push(...await this.#preparar(uteis.filter(x => x.tipo !== "texto")));
+          // mantém a ordem da seleção
+          itens.sort((a, b) => uteis.indexOf(a.entrada) - uteis.indexOf(b.entrada));
           await criarDiario(itens, r);
           break;
         }
@@ -743,9 +991,15 @@ export class JanelaAcervo extends ApplicationV2 {
 
   async #soltar(ev) {
     const dt = ev.dataTransfer;
-    if (!dt?.types?.includes("Files")) return;
-    ev.preventDefault();
     this.element.classList.remove("na-soltando");
+    if (arrasto.atual?.janela === this) return;          // arrastou da própria lista
+    if (!dt?.types?.includes("Files")) {
+      const links = linksDoEvento(dt);
+      if (!links.length) return;
+      ev.preventDefault();
+      return this.#receberLinks(links);
+    }
+    ev.preventDefault();
     // Os itens só valem durante o evento: pega tudo antes de qualquer await
     const pedidos = temAcessoDireto()
       ? [...dt.items].filter(i => i.kind === "file").map(i => i.getAsFileSystemHandle?.() ?? Promise.resolve(null))

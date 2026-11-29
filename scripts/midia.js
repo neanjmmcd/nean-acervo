@@ -2,6 +2,7 @@
 
 import { ID, FP, QUALIDADES, REDUZIVEIS, SUBPASTAS, extDe, semExt, slug, t } from "./constantes.js";
 import { db } from "./db.js";
+import { converterParaOgg, vaiConverter } from "./audio.js";
 
 /* ---------- redução ---------- */
 
@@ -145,16 +146,37 @@ export async function enviarArquivo(file, { tipo = "outro", sufixo = "" } = {}) 
   return r.path;
 }
 
-/** Caminho no servidor de um arquivo da fonte, reduzido conforme a qualidade (com cache da sessão) */
+/** Arquivo que está sendo arrastado da janela (para a cena, a ficha ou o chat) */
+export const arrasto = { atual: null };
+
+/**
+ * Caminho no servidor de um arquivo da fonte, reduzido conforme a qualidade (com cache da sessão).
+ * Imagens viram WebP; WAV/FLAC viram OGG Opus. Links que o navegador não deixa baixar (ex.: Google Drive
+ * sem API) vão como link, sem reduzir: opcoes.semReducao recebe true nesse caso.
+ */
 const prontos = new Map();
-export async function prepararMidia(fonte, e, qualidade) {
-  const reduz = e.tipo === "imagem" && qualidade !== "original" && REDUZIVEIS.includes(e.ext);
+export async function prepararMidia(fonte, e, qualidade, opcoes = {}) {
+  const reduzImg = e.tipo === "imagem" && qualidade !== "original" && REDUZIVEIS.includes(e.ext);
+  const convAudio = e.tipo === "audio" && vaiConverter(e.ext, qualidade, e.tamanho ?? 0);
+  const reduz = reduzImg || convAudio;
   const direta = fonte.urlDireta(e);
   if (direta && !reduz) return direta;
   const chave = `${fonte.id}|${e.caminho}|${e.tamanho ?? ""}|${e.data ?? ""}|${reduz ? qualidade : "original"}`;
   if (prontos.has(chave)) return prontos.get(chave);
-  const original = await fonte.arquivo(e);
-  const file = reduz ? await reduzirImagem(original, qualidade) : original;
+  let original;
+  try { original = await fonte.arquivo(e); }
+  catch (err) {
+    if (direta && err.semDownload) { opcoes.semReducao = true; return direta; }
+    throw err;
+  }
+  let file = original;
+  if (reduzImg) file = await reduzirImagem(original, qualidade);
+  else if (convAudio) {
+    opcoes.aoStatus?.("audio");
+    try { file = (await converterParaOgg(original, qualidade)) ?? original; }
+    catch (err) { console.warn("Nean Acervo | conversão de áudio falhou, vai o original", err); }
+    if (file.size >= original.size) file = original;
+  }
   const caminho = await enviarArquivo(file, { tipo: e.tipo, sufixo: file !== original ? `-${qualidade}` : "" });
   prontos.set(chave, caminho);
   return caminho;

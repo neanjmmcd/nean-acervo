@@ -1,7 +1,7 @@
-/* Banco local do navegador (IndexedDB): abas salvas e miniaturas. Fica só neste computador. */
+/* Banco local do navegador (IndexedDB): abas salvas, miniaturas, favoritos e recentes. Fica só neste computador. */
 
 const NOME = "nean-acervo";
-const VERSAO = 1;
+const VERSAO = 2;
 let conexao = null;
 
 function abrir() {
@@ -11,6 +11,8 @@ function abrir() {
       const d = req.result;
       if (!d.objectStoreNames.contains("fontes")) d.createObjectStore("fontes", { keyPath: "id" });
       if (!d.objectStoreNames.contains("miniaturas")) d.createObjectStore("miniaturas");
+      if (!d.objectStoreNames.contains("favoritos")) d.createObjectStore("favoritos", { keyPath: "chave" });
+      if (!d.objectStoreNames.contains("recentes")) d.createObjectStore("recentes", { keyPath: "url" });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

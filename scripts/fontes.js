@@ -3,12 +3,15 @@
  * - "pasta":      pasta do computador com acesso direto (o navegador lembra entre sessões);
  * - "temporaria": pasta do computador escolhida pelo jeito comum (só nesta sessão; usado sem https);
  * - "servidor":   pasta dentro de Data no servidor do Foundry;
- * - "colados":    imagens e arquivos colados ou arrastados para a janela (só nesta sessão).
+ * - "colados":    imagens e arquivos colados ou arrastados para a janela (só nesta sessão);
+ * - "links":      links de arquivos (Google Drive, Dropbox, links diretos), com a pasta do Drive embutida;
+ * - "favoritos" e "recentes": abas fixas, montadas a partir das outras.
  * O caminho de cada entrada é relativo à raiz da fonte, com "/" ("" = raiz).
  */
 
 import { FP, extDe, tipoDe, t } from "./constantes.js";
 import { db } from "./db.js";
+import { analisarLink, descobrirTipo, drive, urlDoItem } from "./links.js";
 
 export const temAcessoDireto = () => window.isSecureContext && typeof window.showDirectoryPicker === "function";
 const juntar = (...p) => p.filter(Boolean).join("/");
@@ -22,7 +25,10 @@ const entradaArquivo = (nome, caminho, extra = {}) => ({ nome, caminho, pasta: f
 class Fonte {
   constructor(dados) { Object.assign(this, dados); }
   get persistente() { return true; }
-  get icone() { return "fa-solid fa-folder"; }
+  /** Abas fixas (Favoritos, Recentes) não fecham nem se configuram */
+  get fixa() { return false; }
+  get icone() { return this.iconeEscolhido || this.iconePadrao; }
+  get iconePadrao() { return "fa-solid fa-folder"; }
   /** "ok" | "pedir" (precisa de um clique para liberar) | "negado" | "perdida" */
   async estado() { return "ok"; }
   async pedirAcesso() { return this.estado(); }
@@ -47,12 +53,12 @@ class Fonte {
       }
     }
   }
-  dados() { return { id: this.id, nome: this.nome, tipo: this.tipo, ordem: this.ordem }; }
+  dados() { return { id: this.id, nome: this.nome, tipo: this.tipo, ordem: this.ordem, cor: this.cor, iconeEscolhido: this.iconeEscolhido }; }
 }
 
 class FontePasta extends Fonte {
   #dirs = new Map();
-  get icone() { return "fa-solid fa-hard-drive"; }
+  get iconePadrao() { return "fa-solid fa-hard-drive"; }
   async estado() {
     try {
       const p = await this.handle.queryPermission({ mode: "read" });
@@ -102,7 +108,7 @@ class FonteMemoria extends Fonte {
   arquivos = new Map();   // caminho → File
   #filhas = new Map();    // caminho da pasta → Set de subpastas
   get persistente() { return false; }
-  get icone() { return this.tipo === "colados" ? "fa-solid fa-paste" : "fa-solid fa-folder-open"; }
+  get iconePadrao() { return this.tipo === "colados" ? "fa-solid fa-paste" : "fa-solid fa-folder-open"; }
   adicionar(files, { relativo = true } = {}) {
     const novos = [];
     for (const f of files) {
@@ -142,7 +148,7 @@ class FonteMemoria extends Fonte {
 
 /** Pasta dentro de Data no servidor do Foundry (o próprio navegador de arquivos do Foundry) */
 class FonteServidor extends Fonte {
-  get icone() { return "fa-solid fa-server"; }
+  get iconePadrao() { return "fa-solid fa-server"; }
   #absoluto(caminho) { return juntar(this.raiz, caminho); }
   async listar(caminho = "") {
     const r = await FP().browse("data", this.#absoluto(caminho));
@@ -164,18 +170,168 @@ class FonteServidor extends Fonte {
   dados() { return { ...super.dados(), raiz: this.raiz }; }
 }
 
-const CLASSES = { pasta: FontePasta, temporaria: FonteMemoria, colados: FonteMemoria, servidor: FonteServidor };
+/** Links de arquivos; com pasta do Drive, a janela mostra a pasta embutida para arrastar os arquivos */
+class FonteLinks extends Fonte {
+  get iconePadrao() { return this.pasta ? "fa-brands fa-google-drive" : "fa-solid fa-link"; }
+  /** Pasta do Drive mostrada embutida: a da aba ou uma subpasta aberta com duplo clique */
+  urlPasta(sub) {
+    const p = sub ?? (this.pasta ? { id: this.pasta, chave: this.pastaChave } : null);
+    return p ? drive.pasta(p.id, p.chave) : null;
+  }
+  async listar() {
+    return (this.itens ?? []).map(i => i.tipo === "pasta"
+      ? { nome: i.nome, caminho: i.id, pasta: true, tipo: "pasta", ext: "", pastaDrive: i.pastaDrive, chave: i.chave, data: i.quando }
+      : {
+        nome: i.nome, caminho: i.id, pasta: false, tipo: i.tipo === "?" ? "outro" : i.tipo, ext: i.ext ?? extDe(i.nome),
+        url: urlDoItem(i), drive: i.drive, chave: i.chave, data: i.quando
+      });
+  }
+  urlDireta(e) { return e.url ?? null; }
+  async arquivo(e) {
+    let r;
+    try { r = await fetch(e.url); }
+    catch { throw Object.assign(new Error(t("Erro.SemDownload")), { semDownload: true }); }
+    if (!r.ok) throw Object.assign(new Error(`${r.status} ${r.statusText}`), { semDownload: true });
+    // Arquivo grande do Drive devolve uma página de aviso em vez do arquivo
+    if (/text\/html/.test(r.headers.get("content-type") ?? "") && e.tipo !== "texto") {
+      throw Object.assign(new Error(t("Erro.SemDownload")), { semDownload: true });
+    }
+    const b = await r.blob();
+    return new File([b], e.nome, { type: b.type });
+  }
+  /** links = [{ url, titulo }]; devolve os ids adicionados */
+  async adicionar(links) {
+    this.itens ??= [];
+    const novos = [];
+    for (const { url, titulo } of links) {
+      const item = analisarLink(url, titulo);
+      if (!item) continue;
+      const ja = this.itens.find(i => i.id === item.id);
+      if (ja) {
+        if (titulo && ja.nome.startsWith("drive-")) Object.assign(ja, { nome: item.nome, tipo: item.tipo, ext: item.ext });
+        novos.push(ja.id);
+        continue;
+      }
+      item.quando = Date.now();
+      this.itens.push(item);
+      novos.push(item.id);
+    }
+    // tipo desconhecido (link sem nome de arquivo): testa no navegador
+    await Promise.all(this.itens.filter(i => i.tipo === "?").map(async i => { i.tipo = await descobrirTipo(i); }));
+    await guardarFonte(this);
+    return novos;
+  }
+  async remover(ids) {
+    this.itens = (this.itens ?? []).filter(i => !ids.includes(i.id));
+    await guardarFonte(this);
+  }
+  dados() { return { ...super.dados(), pasta: this.pasta, pastaChave: this.pastaChave, itens: this.itens ?? [] }; }
+}
+
+/* ---------- favoritos e recentes ---------- */
+
+const chaveFav = (fonteId, caminho) => `${fonteId}|${caminho}`;
+let favoritos = null;   // Map chave → registro
+
+export async function carregarFavoritos() {
+  favoritos ??= new Map((await db.todas("favoritos")).map(f => [f.chave, f]));
+  return favoritos;
+}
+export const ehFavorito = (fonte, e) => !!favoritos?.has(fonte?.tipo === "favoritos" ? e.caminho : chaveFav(fonte?.id, e.caminho));
+
+export async function alternarFavorito(fonte, e) {
+  await carregarFavoritos();
+  const chave = fonte.tipo === "favoritos" ? e.caminho : chaveFav(fonte.id, e.caminho);
+  if (favoritos.has(chave)) { favoritos.delete(chave); await db.apagar("favoritos", chave); return false; }
+  const reg = {
+    chave, fonteId: fonte.id, fonteNome: fonte.nome, caminho: e.caminho, nome: e.nome, tipo: e.tipo, ext: e.ext,
+    url: e.url ?? null, drive: e.drive ?? null, quando: Date.now()
+  };
+  favoritos.set(chave, reg);
+  await db.gravar("favoritos", reg);
+  return true;
+}
+
+class FonteFavoritos extends Fonte {
+  get persistente() { return false; }
+  get fixa() { return true; }
+  get iconePadrao() { return "fa-solid fa-star"; }
+  /** resolver(id) → fonte de origem; definido pela janela */
+  resolver = () => null;
+  async listar() {
+    await carregarFavoritos();
+    return [...favoritos.values()].map(f => ({
+      nome: f.nome, caminho: f.chave, pasta: false, tipo: f.tipo, ext: f.ext, url: f.url ?? undefined, drive: f.drive ?? undefined,
+      data: f.quando, origem: f.fonteId, caminhoOrigem: f.caminho, fonteNome: f.fonteNome
+    }));
+  }
+  #origem(e) {
+    const f = this.resolver(e.origem);
+    if (!f) throw new Error(t("Erro.FonteFechada", { nome: e.fonteNome ?? "?" }));
+    return f;
+  }
+  urlDireta(e) {
+    try { return this.#origem(e).urlDireta({ ...e, caminho: e.caminhoOrigem }); } catch { return e.url ?? null; }
+  }
+  async arquivo(e) {
+    const f = this.#origem(e);
+    if (await f.estado() !== "ok") throw new Error(t("Erro.FonteSemAcesso", { nome: f.nome }));
+    return f.arquivo({ ...e, caminho: e.caminhoOrigem, handle: undefined });
+  }
+}
+
+const MAX_RECENTES = 300;
+
+/** Guarda o que foi enviado (já está no servidor: dá para mandar de novo sem a fonte original) */
+export async function registrarRecentes(itens) {
+  for (const { url, entrada: e } of itens) {
+    if (!url) continue;
+    await db.gravar("recentes", { url, nome: e.nome, tipo: e.tipo, ext: e.ext ?? extDe(e.nome), quando: Date.now() });
+  }
+  const todos = await db.todas("recentes");
+  if (todos.length > MAX_RECENTES) {
+    for (const r of todos.sort((a, b) => b.quando - a.quando).slice(MAX_RECENTES)) await db.apagar("recentes", r.url);
+  }
+}
+
+class FonteRecentes extends Fonte {
+  get persistente() { return false; }
+  get fixa() { return true; }
+  get iconePadrao() { return "fa-solid fa-clock-rotate-left"; }
+  /** Sempre do mais novo para o mais antigo */
+  get ordemFixa() { return { ordem: "data", inversa: true }; }
+  async listar() {
+    return (await db.todas("recentes")).map(r => ({ nome: r.nome, caminho: r.url, url: r.url, pasta: false, tipo: r.tipo, ext: r.ext, data: r.quando }));
+  }
+  urlDireta(e) { return e.url; }
+  async arquivo(e) {
+    const r = await fetch(e.url);
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    const b = await r.blob();
+    return new File([b], e.nome, { type: b.type });
+  }
+  async remover(urls) { for (const u of urls) await db.apagar("recentes", u); }
+}
+
+const CLASSES = { pasta: FontePasta, temporaria: FonteMemoria, colados: FonteMemoria, servidor: FonteServidor, links: FonteLinks };
 export const criarFonte = dados => new (CLASSES[dados.tipo] ?? FonteServidor)(dados);
 
 /* Fontes da sessão (temporárias e colados) sobrevivem a fechar e abrir a janela */
 const daSessao = [];
 
+const fixas = [];
 export async function carregarFontes() {
+  if (!fixas.length) fixas.push(
+    new FonteFavoritos({ id: "favoritos", nome: t("Favoritos"), tipo: "favoritos" }),
+    new FonteRecentes({ id: "recentes", nome: t("Recentes"), tipo: "recentes" })
+  );
+  await carregarFavoritos();
   const salvas = (await db.todas("fontes")).map(criarFonte);
-  return [...salvas, ...daSessao].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+  return [...fixas, ...[...salvas, ...daSessao].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))];
 }
 
 export async function guardarFonte(f) {
+  if (f.fixa) return;
   if (f.persistente) await db.gravar("fontes", f.dados());
   else if (!daSessao.includes(f)) daSessao.push(f);
 }
