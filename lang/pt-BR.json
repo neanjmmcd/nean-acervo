@@ -1,0 +1,114 @@
+{
+  "NEAN_ACERVO": {
+    "Titulo": "Nean Acervo",
+    "Atalho": "Abrir o Nean Acervo",
+    "Colados": "Colados",
+    "Confirmar": "Confirmar",
+    "Offline": "fora da mesa",
+    "Subir": "Pasta acima",
+    "Aba": {
+      "Adicionar": "Adicionar pasta",
+      "Pergunta": "De onde vêm os arquivos desta aba?",
+      "PC": "Pasta do computador",
+      "PCSessao": "Pasta do computador (só nesta sessão)",
+      "Servidor": "Pasta do servidor do Foundry",
+      "SemAcessoDireto": "Este endereço não tem https (ou o navegador não permite), então o acesso direto às pastas fica bloqueado: a pasta do computador vale só até fechar o Foundry. Veja no README como ativar o https.",
+      "Pasta": "Pasta",
+      "DicaPasta": "Pasta do computador. Duplo clique renomeia.",
+      "DicaTemporaria": "Pasta do computador, só nesta sessão. Duplo clique renomeia.",
+      "DicaServidor": "Servidor do Foundry: {raiz}. Duplo clique renomeia.",
+      "DicaColados": "Imagens e arquivos colados ou arrastados para a janela (só nesta sessão).",
+      "Fechar": "Fechar aba",
+      "FecharPergunta": "Fechar a aba <b>{nome}</b>? Os arquivos não são apagados.",
+      "Renomear": "Renomear aba"
+    },
+    "Acesso": {
+      "Pedir": "O navegador precisa da sua autorização para ler a pasta <b>{nome}</b> nesta sessão.",
+      "Permitir": "Permitir acesso",
+      "Perdido": "Não foi possível acessar a pasta <b>{nome}</b>. Ela pode ter sido movida ou apagada; feche a aba e adicione de novo."
+    },
+    "Busca": {
+      "Placeholder": "Buscar pelo nome…",
+      "Sub": "subpastas",
+      "SubDica": "Buscar também dentro das subpastas (a partir da pasta aberta)",
+      "Buscando": "Buscando…",
+      "Progresso": "{n} encontrados em {vistos} itens…",
+      "Fim": "{n} encontrados"
+    },
+    "Filtro": { "Titulo": "Tipo de arquivo", "todos": "Todos", "imagem": "Imagens", "audio": "Áudio", "video": "Vídeos", "pdf": "PDF", "texto": "Textos" },
+    "Ordem": { "Titulo": "Ordenar por", "Inverter": "Inverter a ordem", "nome": "Nome", "data": "Data", "tamanho": "Tamanho", "tipo": "Tipo" },
+    "Vista": { "grande": "Miniaturas grandes", "grade": "Miniaturas", "lista": "Lista com detalhes" },
+    "Qualidade": { "Titulo": "Qualidade", "leve": "Leve (1280 px)", "boa": "Boa (2560 px)", "original": "Original" },
+    "Destino": {
+      "Titulo": "Para",
+      "todos": "Todos",
+      "mestre": "Só o mestre",
+      "escolher": "Escolher jogadores…",
+      "Escolhidos": "Escolhidos ({n})",
+      "Escolher": "Para quem enviar"
+    },
+    "Acao": { "Chat": "Chat", "Mostrar": "Mostrar", "Diario": "Diário", "Tocar": "Tocar", "Playlist": "Playlist" },
+    "Previa": {
+      "Vazia": "Escolha um arquivo para ver a prévia.",
+      "Dica": "Ctrl ou Shift + clique seleciona vários. Cole (Ctrl+V) ou arraste imagens e pastas para esta janela.",
+      "Varios": "{n} arquivos selecionados",
+      "SemPrevia": "Sem prévia para este tipo de arquivo.",
+      "AbrirFora": "Abrir em outra janela"
+    },
+    "Info": {
+      "Nome": "Nome", "Tamanho": "Tamanho", "Data": "Data", "Dimensoes": "Dimensões",
+      "Envio": "Vai como", "EnvioOriginal": "Original, sem reduzir"
+    },
+    "Vazio": {
+      "SemAbas": "Nenhuma pasta ainda. Adicione uma pasta do computador ou do servidor.",
+      "Pasta": "Nada para mostrar nesta pasta.",
+      "Busca": "Nada encontrado.",
+      "Colados": "Cole (Ctrl+V) ou arraste arquivos para esta janela."
+    },
+    "Status": {
+      "Preparando": "Preparando {i} de {n}…",
+      "EnviandoChat": "Enviando {n} imagem(ns) para o chat…"
+    },
+    "Diario": {
+      "Titulo": "Criar diário",
+      "Onde": "Diário",
+      "Novo": "— Novo diário —",
+      "Nome": "Nome (diário novo)",
+      "Dica": "Cada arquivo vira uma página. Áudio não entra em diário: use Playlist.",
+      "Criar": "Criar"
+    },
+    "Playlist": {
+      "Titulo": "Adicionar à playlist",
+      "Onde": "Playlist",
+      "Nova": "— Nova playlist —",
+      "Nome": "Nome (playlist nova)",
+      "Adicionar": "Adicionar",
+      "Pronto": "{n} som(ns) na playlist {nome}."
+    },
+    "Aviso": {
+      "SemJogadores": "Não há outros usuários neste mundo.",
+      "NinguemEscolhido": "Ninguém escolhido para receber."
+    },
+    "Erro": {
+      "Geral": "Nean Acervo: {msg}",
+      "Envio": "o servidor não aceitou o arquivo.",
+      "SemPermissao": "Você não tem permissão para enviar arquivos (Configurações → Permissões de usuário → Enviar novos arquivos).",
+      "Listar": "Não foi possível abrir a pasta: {msg}",
+      "ArquivoSumiu": "o arquivo não está mais disponível."
+    },
+    "Config": {
+      "abrir": { "nome": "Acervo", "botao": "Abrir o Nean Acervo", "dica": "Também pelo botão nos controles da cena (tokens) e no topo da aba Diários." },
+      "limparMiniaturas": {
+        "nome": "Miniaturas", "botao": "Limpar miniaturas",
+        "dica": "Apaga as miniaturas guardadas neste computador (são refeitas quando você abrir as pastas).",
+        "Pronto": "Miniaturas apagadas."
+      },
+      "colarNoChat": { "nome": "Colar imagens no chat", "dica": "Colar (Ctrl+V) ou arrastar uma imagem na caixa do chat reduz, envia e posta a imagem. Precisa da permissão de enviar arquivos." },
+      "qualidadeChat": { "nome": "Qualidade das imagens coladas no chat", "dica": "Leve: lado maior até 1280 px. Boa: até 2560 px. Original: sem reduzir." },
+      "mostrarNome": { "nome": "Mostrar o nome do arquivo", "dica": "Mostra o nome do arquivo no chat e no título da imagem mostrada. Desligado, evita entregar spoilers pelo nome." },
+      "jogadores": { "nome": "Jogadores podem abrir o acervo", "dica": "Jogadores com a permissão de enviar arquivos também podem abrir a janela do acervo." },
+      "pastaEnvio": { "nome": "Pasta de envio", "dica": "Onde ficam os arquivos enviados, dentro de Data. Vazio: worlds/<mundo>/nean-acervo." },
+      "mostrarOutros": { "nome": "Mostrar outros arquivos", "dica": "Mostra na lista também os arquivos que o acervo não sabe abrir (só para você)." }
+    }
+  }
+}

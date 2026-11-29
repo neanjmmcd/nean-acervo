@@ -1,0 +1,38 @@
+{
+  "id": "nean-acervo",
+  "title": "Nean Acervo",
+  "description": "Navegue por pastas de imagens, sons, vídeos, PDFs e textos do seu computador ou do servidor e envie para o chat, para a tela dos jogadores, para diários e playlists, já reduzidos para carregar rápido. Também reduz imagens coladas no chat.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "NeaN World"
+    }
+  ],
+  "license": "LICENSE",
+  "readme": "README.md",
+  "url": "https://github.com/neanjmmcd/nean-acervo",
+  "manifest": "https://raw.githubusercontent.com/neanjmmcd/nean-acervo/main/module.json",
+  "download": "https://github.com/neanjmmcd/nean-acervo/archive/refs/heads/main.zip",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.369"
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/nean-acervo.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ]
+}

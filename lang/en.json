@@ -1,0 +1,114 @@
+{
+  "NEAN_ACERVO": {
+    "Titulo": "Nean Acervo",
+    "Atalho": "Open Nean Acervo",
+    "Colados": "Pasted",
+    "Confirmar": "Confirm",
+    "Offline": "offline",
+    "Subir": "Up one folder",
+    "Aba": {
+      "Adicionar": "Add folder",
+      "Pergunta": "Where do this tab's files come from?",
+      "PC": "Computer folder",
+      "PCSessao": "Computer folder (this session only)",
+      "Servidor": "Foundry server folder",
+      "SemAcessoDireto": "This address has no https (or the browser doesn't allow it), so direct folder access is blocked: the computer folder only lasts until Foundry is closed. See the README for how to enable https.",
+      "Pasta": "Folder",
+      "DicaPasta": "Computer folder. Double-click to rename.",
+      "DicaTemporaria": "Computer folder, this session only. Double-click to rename.",
+      "DicaServidor": "Foundry server: {raiz}. Double-click to rename.",
+      "DicaColados": "Images and files pasted or dropped into the window (this session only).",
+      "Fechar": "Close tab",
+      "FecharPergunta": "Close the <b>{nome}</b> tab? No files are deleted.",
+      "Renomear": "Rename tab"
+    },
+    "Acesso": {
+      "Pedir": "The browser needs your permission to read the <b>{nome}</b> folder this session.",
+      "Permitir": "Allow access",
+      "Perdido": "Could not access the <b>{nome}</b> folder. It may have been moved or deleted; close the tab and add it again."
+    },
+    "Busca": {
+      "Placeholder": "Search by name…",
+      "Sub": "subfolders",
+      "SubDica": "Also search inside subfolders (starting at the open folder)",
+      "Buscando": "Searching…",
+      "Progresso": "{n} found in {vistos} items…",
+      "Fim": "{n} found"
+    },
+    "Filtro": { "Titulo": "File type", "todos": "All", "imagem": "Images", "audio": "Audio", "video": "Videos", "pdf": "PDF", "texto": "Text" },
+    "Ordem": { "Titulo": "Sort by", "Inverter": "Reverse order", "nome": "Name", "data": "Date", "tamanho": "Size", "tipo": "Type" },
+    "Vista": { "grande": "Large thumbnails", "grade": "Thumbnails", "lista": "Detailed list" },
+    "Qualidade": { "Titulo": "Quality", "leve": "Light (1280 px)", "boa": "Good (2560 px)", "original": "Original" },
+    "Destino": {
+      "Titulo": "To",
+      "todos": "Everyone",
+      "mestre": "GM only",
+      "escolher": "Choose players…",
+      "Escolhidos": "Chosen ({n})",
+      "Escolher": "Send to whom"
+    },
+    "Acao": { "Chat": "Chat", "Mostrar": "Show", "Diario": "Journal", "Tocar": "Play", "Playlist": "Playlist" },
+    "Previa": {
+      "Vazia": "Pick a file to preview it.",
+      "Dica": "Ctrl or Shift + click selects several. Paste (Ctrl+V) or drop images and folders into this window.",
+      "Varios": "{n} files selected",
+      "SemPrevia": "No preview for this file type.",
+      "AbrirFora": "Open in another window"
+    },
+    "Info": {
+      "Nome": "Name", "Tamanho": "Size", "Data": "Date", "Dimensoes": "Dimensions",
+      "Envio": "Sent as", "EnvioOriginal": "Original, not reduced"
+    },
+    "Vazio": {
+      "SemAbas": "No folders yet. Add a folder from your computer or from the server.",
+      "Pasta": "Nothing to show in this folder.",
+      "Busca": "Nothing found.",
+      "Colados": "Paste (Ctrl+V) or drop files into this window."
+    },
+    "Status": {
+      "Preparando": "Preparing {i} of {n}…",
+      "EnviandoChat": "Sending {n} image(s) to chat…"
+    },
+    "Diario": {
+      "Titulo": "Create journal",
+      "Onde": "Journal",
+      "Novo": "— New journal —",
+      "Nome": "Name (new journal)",
+      "Dica": "Each file becomes a page. Audio can't go in a journal: use Playlist.",
+      "Criar": "Create"
+    },
+    "Playlist": {
+      "Titulo": "Add to playlist",
+      "Onde": "Playlist",
+      "Nova": "— New playlist —",
+      "Nome": "Name (new playlist)",
+      "Adicionar": "Add",
+      "Pronto": "{n} sound(s) in playlist {nome}."
+    },
+    "Aviso": {
+      "SemJogadores": "There are no other users in this world.",
+      "NinguemEscolhido": "No one chosen to receive it."
+    },
+    "Erro": {
+      "Geral": "Nean Acervo: {msg}",
+      "Envio": "the server did not accept the file.",
+      "SemPermissao": "You don't have permission to upload files (Settings → User Permissions → Upload New Files).",
+      "Listar": "Could not open the folder: {msg}",
+      "ArquivoSumiu": "the file is no longer available."
+    },
+    "Config": {
+      "abrir": { "nome": "Library", "botao": "Open Nean Acervo", "dica": "Also from the button in the scene controls (tokens) and at the top of the Journal tab." },
+      "limparMiniaturas": {
+        "nome": "Thumbnails", "botao": "Clear thumbnails",
+        "dica": "Deletes the thumbnails stored on this computer (they are rebuilt when you open the folders).",
+        "Pronto": "Thumbnails cleared."
+      },
+      "colarNoChat": { "nome": "Paste images into chat", "dica": "Pasting (Ctrl+V) or dropping an image into the chat box reduces, uploads and posts it. Requires the upload files permission." },
+      "qualidadeChat": { "nome": "Quality of images pasted into chat", "dica": "Light: longest side up to 1280 px. Good: up to 2560 px. Original: not reduced." },
+      "mostrarNome": { "nome": "Show file name", "dica": "Shows the file name in chat and in the title of shown images. Off avoids spoilers through file names." },
+      "jogadores": { "nome": "Players can open the library", "dica": "Players with the upload files permission can also open the library window." },
+      "pastaEnvio": { "nome": "Upload folder", "dica": "Where uploaded files go, inside Data. Empty: worlds/<world>/nean-acervo." },
+      "mostrarOutros": { "nome": "Show other files", "dica": "Also lists files the library can't open (just for you)." }
+    }
+  }
+}
