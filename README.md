@@ -112,8 +112,6 @@ jogadores, para não entregar spoilers.
 
 ## 6. Arrastar e colar
 
-<img src="manual/09-cena.webp" alt="Arrastar para a cena" width="420">
-
 - Da lista para a **cena**: imagem ou vídeo vira **tile**; som vira **som ambiente**. Shift solta fora da grade; Alt cria escondido.
 - Da lista para uma **ficha** de ator ou item: a imagem vira o **retrato**.
 - Da lista para a **caixa do chat**: posta como pelo botão Chat.
@@ -123,7 +121,7 @@ jogadores, para não entregar spoilers.
 
 ## 7. Google Drive
 
-![Pasta do Drive com a chave](manual/10-drive.webp)
+<img src="manual/10-drive-link.webp" alt="Adicionar uma pasta do Drive" width="400">
 
 **+ → Google Drive ou links** e cole o link da pasta. Ela precisa estar compartilhada como *qualquer pessoa com o link*.
 Pastas antigas (o ID começa com `0B`) precisam do link inteiro, com `resourcekey`.
@@ -154,8 +152,6 @@ O uso de uma mesa fica muito abaixo do limite gratuito do Google. Se o Google re
 oferece **Ver pela página do Google**, que é o modo sem chave.
 
 ### Sem chave
-
-<img src="manual/12-drive-sem-chave.webp" alt="Drive sem chave" width="420">
 
 Em **Pasta do Drive** aparece a página do próprio Google: **não clique** (abre o navegador), **arraste**. Arraste um
 arquivo para a **caixa do chat** para mandar na hora, ou para o botão **Meus links** para guardar na lista, onde ele
